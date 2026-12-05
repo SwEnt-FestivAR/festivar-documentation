@@ -1,0 +1,5 @@
+# Everything the build fetches or produces lives here (Quartz checkout, vault clone, site).
+.build/
+
+node_modules/
+.DS_Store

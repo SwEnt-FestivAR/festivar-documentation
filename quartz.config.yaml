@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=./.build/quartz/quartz/plugins/quartz-plugins.schema.json
+#
+# Site configuration. It only lists what differs from Quartz's defaults
+# (quartz.config.default.yaml of the pinned Quartz commit, see site.env).
+extends: default
+
+configuration:
+  pageTitle: FestivAR notes
+  pageTitleSuffix: " · FestivAR notes"
+  locale: en-US
+  baseUrl: swent-festivar.github.io/obsidian-notes
+
+  # Privacy: the default config sends page views to Plausible. This site tracks no one.
+  analytics: null
+
+  # Privacy: fonts are downloaded at build time and served from the site itself,
+  # so visitors' browsers never contact Google Fonts.
+  fonts:
+    fontOrigin: selfHosted
+
+  ignorePatterns:
+    - .obsidian
+    - private
+    - templates
+
+  theme:
+    typography:
+      header: Schibsted Grotesk
+      body: Source Sans Pro
+      code: IBM Plex Mono
+    # Violet accent, matching the logo. Both schemes are kept: the darkmode
+    # plugin (enabled by default) adds the light/dark toggle.
+    colors:
+      lightMode:
+        light: "#fbfaff"
+        lightgray: "#e6e2f3"
+        gray: "#8a849c"
+        darkgray: "#3f3b4d"
+        dark: "#1f1b2e"
+        secondary: "#6d28d9"
+        tertiary: "#a855f7"
+        highlight: rgba(139, 92, 246, 0.10)
+        textHighlight: "#c4b5fd88"
+      darkMode:
+        light: "#14121c"
+        lightgray: "#2e2a3d"
+        gray: "#6f6a82"
+        darkgray: "#d6d3e0"
+        dark: "#f1eff8"
+        secondary: "#a78bfa"
+        tertiary: "#c4b5fd"
+        highlight: rgba(167, 139, 250, 0.12)
+        textHighlight: "#7c3aed88"
+
+plugins:
+  # The notes are documentation, not a blog: no comments, no encrypted pages.
+  - source: "@quartz-community/encrypted-pages"
+    enabled: false
+  - source: "@quartz-community/footer"
+    options:
+      links:
+        FestivAR: https://github.com/SwEnt-FestivAR/FestivAR
+        Notes source: https://github.com/SwEnt-FestivAR/FestivAR/tree/main/festivar-obsidian
+        Site source: https://github.com/SwEnt-FestivAR/obsidian-notes
