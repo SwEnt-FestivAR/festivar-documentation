@@ -1,0 +1,15 @@
+// Tables of the guides: a code name in a cell stays on one line ("VoiceRecorder" is not
+// cut in two); a table too wide for the column scrolls sideways in Quartz's container.
+
+table {
+  td,
+  th {
+    code {
+      white-space: nowrap;
+    }
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+}

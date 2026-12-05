@@ -1,0 +1,42 @@
+// Scrollbars of the page, the sidebars and the code blocks: thin, rounded, in the site's
+// greys, without the arrow buttons; the thumb turns lime while it is dragged.
+
+// Firefox has only the standard properties. They are kept from the other browsers on
+// purpose: Chrome ignores the ::-webkit-scrollbar rules below once scrollbar-color is set.
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--lightgray) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+// The transparent border, clipped from the background, keeps the thumb narrower than
+// the bar and away from the edge.
+::-webkit-scrollbar-thumb {
+  background-color: var(--lightgray);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+
+  &:hover {
+    background-color: var(--gray);
+  }
+
+  &:active {
+    background-color: var(--lime);
+  }
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
