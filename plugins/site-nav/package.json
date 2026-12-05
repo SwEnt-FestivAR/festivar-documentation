@@ -1,0 +1,32 @@
+{
+  "name": "site-nav",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tabs in the top bar for the main parts of the site, with the current one highlighted.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    }
+  },
+  "quartz": {
+    "name": "site-nav",
+    "displayName": "Site tabs",
+    "category": "component",
+    "quartzVersion": ">=5.4.0",
+    "components": {
+      "SiteNav": {
+        "displayName": "Site tabs",
+        "description": "Tabs linking to the landing page, the guides and the feature notes",
+        "defaultPosition": "header",
+        "defaultPriority": 15
+      }
+    }
+  }
+}

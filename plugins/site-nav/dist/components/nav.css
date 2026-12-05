@@ -1,0 +1,41 @@
+/* Tabs of the top bar: a rounded track holding one pill per part of the site.
+   Colors come from Quartz's theme variables, so both schemes follow. */
+.site-nav {
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 0.8rem;
+  background: var(--highlight);
+}
+
+.site-nav__tab {
+  padding: 0.3rem 0.85rem;
+  border-radius: 0.6rem;
+  color: var(--gray);
+  font-family: var(--headerFont);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.site-nav__tab:hover {
+  color: var(--dark);
+}
+
+/* The current tab is filled with the app's lime (site styles define --lime and
+   --on-lime; the fallbacks keep the plugin usable without them). */
+.site-nav__tab--current,
+.site-nav__tab--current:hover {
+  background: var(--lime, var(--light));
+  color: var(--on-lime, var(--dark));
+}
+
+/* On a phone the explorer menu does this job. */
+@media (max-width: 800px) {
+  .site-nav {
+    display: none;
+  }
+}
