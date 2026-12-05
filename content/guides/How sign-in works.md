@@ -45,6 +45,31 @@ new one: the id stays the same, so nothing the guest joined is lost.
 The sign-in gate in front of every screen watches the account and sends anyone who signs
 out back to the login. See [[How navigation works]].
 
+## In the code
+
+Everything goes through `AuthRepository`, reached as `dataRepository.authRepository`:
+
+| Call | Does |
+| --- | --- |
+| `signInWithEmailAndPassword(email, password)` | signs in |
+| `signUpWithEmailAndPassword(email, password)` | creates the account, or upgrades a guest |
+| `signInWithGoogle(credential)` | signs in with the credential from Credential Manager |
+| `signInAnonymous()` | creates a guest account |
+| `forgotPassword(email)` | sends the reset email |
+| `signOut()` | signs out |
+
+Each returns a `Result`: check `isSuccess` or use `onFailure` rather than catching. The
+profile in `users` is created by the repository itself (`AuthRepositoryFirebase`), so a
+screen never calls `usersRepository.addUser` after a sign-in.
+
+**Who is signed in.** `authRepository.currentUser` is the account now, or `null`;
+`currentUserFlow` gives every change. On a screen, do not read them: put the route inside
+`RequireSignedIn` and use the user it hands you (see [[How navigation works]]). The user's
+id is `firebaseUser.uid`, the same as the profile's `uid`.
+
+**Google.** The Google button gets a credential through Android's Credential Manager
+(`GoogleSignInHelper`), then passes it to `signInWithGoogle`.
+
 ## Read more
 
 - [[Authentication]], [[Log in]], [[Sign up]], [[Forgot password]], [[Signed-in gate]]

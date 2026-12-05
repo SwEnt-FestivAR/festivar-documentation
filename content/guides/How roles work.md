@@ -81,6 +81,36 @@ Roles are checked **in the app**. On `main`, the database rules let any signed-i
 read and write every document; only the storage of voice notes looks at the role
 (FestivAR issue #949).
 
+## In the code
+
+**Asking before acting.** Every check is one call on the `Event`, with the user's id:
+
+| To know whether a member may... | Call |
+| --- | --- |
+| do something their role allows | `event.canAct(uid, Permission.CAN_CREATE_TASK)` |
+| edit, delete or mark a task done | `event.canEditTask(uid, task)`, `canDeleteTask`, `canMarkTaskDone` |
+| give a task to someone | `event.canAssignTask(actorId, assigneeId)` |
+| edit or delete an announcement | `event.canEditAnnouncement(uid, a)`, `canDeleteAnnouncement` |
+| change a role, or kick | `event.canSetRole(actorId, userId, newRole)`, `canKick(actorId, userId)` |
+
+The task and announcement checks handle "own" permissions for you: a member may edit
+their own task with `CAN_EDIT_OWN_TASK`, anyone's with `CAN_EDIT_TASK`. They live in
+`model/event/EventPermissionHandler.kt`.
+
+**Changing roles.** `event.setRole(actorId, userId, newRole)`, `kickMember` and
+`transferOwnership` return a new `Event` and throw `IllegalArgumentException` when the
+rules above forbid it, so a forgotten check cannot write a wrong role. Save the returned
+event with `eventsRepository.editEvent(eventId, event)`. To kick, use
+`dataRepository.kickMember(eventId, actorId, userId)`, which also updates the kicked
+member's profile.
+
+**What the model does not check.** `Task` and `Announcement` know nothing of roles:
+`task.attachVoiceNote` or `announcement.editTitle` work for anyone. Call the check in the
+view model before the change, as the screens do, and use the same check to hide the button.
+
+**Adding a permission.** Add it to `Permission`, then to the set of the lowest role that
+should have it in `Role.kt`: each role's set includes the sets of the roles below it.
+
 ## Read more
 
 - [[Event roles]]: every permission, rule and function in detail

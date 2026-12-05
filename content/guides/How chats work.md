@@ -46,6 +46,28 @@ Pick an image -> Upload to storage -> Send a message with its URL
 The conversation -[every 3 seconds]-> Reads the chat again :: there is no live listener
 ```
 
+## In the code
+
+**The repository may be missing.** `dataRepository.chatRepository` is a
+`ChatRepository?`, `null` when no chat storage is configured: check it before use.
+
+| To... | Call |
+| --- | --- |
+| create a chat | `dataRepository.createChat(chat)`, which also adds its id to the event |
+| delete it | `dataRepository.deleteChat(chatId)` |
+| send, delete a message | `chatRepository.addMessage(chatId, message)`, `deleteMessage(chatId, messageId)` |
+| add or remove a member | `chatRepository.addMember(chatId, uid)`, `removeMember(chatId, uid)` |
+| read | `getChat(chatId)`, `getChatsForEvent(eventId)` |
+
+**A message** is `ChatMessage(messageId, authorId, sentAt, content)`. The content is
+`MessageContent.Text(text, imageUrl)` or `MessageContent.Voice(voiceNote)`; use a `when`
+on it to draw a message. An image is uploaded first, then sent as a text with its
+`imageUrl` (see [[How images work]]).
+
+**Reading new messages.** Nothing listens for changes: the conversation asks again every
+3 seconds. A new screen that shows messages should do the same, or reload when it comes back
+to the front.
+
 ## Read more
 
 - [[Chat]], [[Chats overview]], [[Create chat]], [[Chat conversation]], [[Chat image attachments]]

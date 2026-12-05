@@ -34,6 +34,25 @@ Staff manager -[edit, pin or delete any]-> Announcement :: Admin and Owner too
 Pinning counts as editing. The feed lists pinned announcements first, then the others by
 day, with filters by priority.
 
+## In the code
+
+Announcements are stored inside their event, but written through `EventsRepository`, one
+announcement at a time:
+
+| To... | Call |
+| --- | --- |
+| publish | `eventsRepository.addAnnouncement(eventId, announcement)` |
+| edit | `eventsRepository.editAnnouncement(eventId, announcement)` |
+| pin or unpin | `eventsRepository.setAnnouncementPinned(eventId, ...)` |
+| delete | `eventsRepository.deleteAnnouncement(eventId, announcementId)` |
+
+**Editing.** `Announcement` is immutable: `editTitle(title, at)`, `editContent`,
+`editPriority`, `editLinks`, `addLink`, `removeLink` each return a new one with
+`updatedAt = at`. Pass the current time (`ZonedDateTime.now()`) as `at`.
+
+**Before calling.** Check `event.canAct(uid, Permission.CAN_CREATE_ANNOUNCEMENT)` to
+publish, `event.canEditAnnouncement(uid, a)` or `canDeleteAnnouncement` for the others.
+
 ## Read more
 
 - [[Announcements]], [[Announcement feed]], [[Announcement details]], [[Create announcement]], [[Edit announcement]]

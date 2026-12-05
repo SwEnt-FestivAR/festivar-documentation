@@ -54,6 +54,32 @@ reports that the data may be inconsistent.
 Everything is read with one-shot requests; nothing listens for live updates. Screens read
 again when they come back to the front, and the chat conversation polls every 3 seconds.
 
+## In the code
+
+**Getting the repository.** The root of the app creates one `DataRepositoryFirebase()`
+and passes it down: `FestivAR` → each NavGraph → each view model. A view model receives a
+`DataRepository` in its constructor and never builds one. Each repository is a property of
+it: `authRepository`, `eventsRepository`, `tasksRepository`, `usersRepository`,
+`chatRepository` (nullable), `imageStorage`.
+
+**Choosing the call.** Use the `DataRepository` operation when the change touches several
+objects (`createEvent`, `deleteEvent`, `joinEvent`, `quitEvent`, `kickMember`, `addTask`,
+`deleteTask`, `joinTask`, `quitTask`, `createChat`, `deleteChat`). Use the repository
+directly to read, or to change one object alone (`eventsRepository.editEvent`).
+
+**Writing a new operation** that touches several objects: add it to `DataRepository` in the
+same two phases. First read and build every new version (the model's rules throw here),
+then write them one by one, pushing an undo for each write onto `undoProcess`; on failure,
+run the undos and rethrow. The existing operations are the template.
+
+**Ids.** New objects get their id from their repository first: `getNewUid()`.
+
+**Errors.** Calls are `suspend` and throw on failure. A
+`DataInconsistencyException` means an undo failed too: the data may be half written.
+
+**Tests.** `DataRepositoryLocal` and the `*RepositoryLocal` classes keep everything in
+memory: pass them instead of the Firebase ones.
+
 ## Read more
 
 - [[Data repository]], [[Cross-repository operations]]

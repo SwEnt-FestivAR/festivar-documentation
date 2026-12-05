@@ -5,8 +5,9 @@ cards: true
 noun: guide
 ---
 Each guide explains one idea of FestivAR as a whole: what the objects are, what contains
-what, and how they move. They do not go screen by screen; for that, follow the links to
-the [[notes/index|feature notes]].
+what, and how they move. Each ends with **In the code**: the classes and calls to use when
+you work on it. They do not go screen by screen; for that, follow the links to the
+[[notes/index|feature notes]].
 
 ## Start here
 
@@ -21,7 +22,10 @@ the [[notes/index|feature notes]].
 - [[How voice notes work]]
 - [[How chats work]]
 - [[How announcements work]]
+- [[How maps work]]
+- [[How AR works]]
 
 ## Under the hood
 
 - [[How data is saved]]
+- [[How images work]]

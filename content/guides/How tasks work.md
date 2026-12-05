@@ -59,6 +59,28 @@ Task lists
   My tasks :: every task the user took, across all their events, in the bottom bar
 ```
 
+## In the code
+
+**The object.** `Task` is immutable. Its changes return a new task and throw when a rule
+is broken: `addAssignee(user)` (full task, or already on it), `removeAssignee(uid)`,
+`complete()`, `attachVoiceNote`, `removeVoiceNote`. To edit fields, use `copy(...)`.
+
+**Which call to use.** A task is written in several places (the task, its event, the
+profiles of the people on it), so most changes go through `DataRepository`, which keeps them
+together and undoes them if a write fails:
+
+| To... | Call |
+| --- | --- |
+| create a task | `dataRepository.addTask(task)`, with `taskId = tasksRepository.getNewUid()` |
+| delete it | `dataRepository.deleteTask(taskId)` |
+| take it, give it back | `dataRepository.joinTask(taskId, uid)`, `quitTask(taskId, uid)` |
+| change its fields, mark it done | `tasksRepository.editTask(taskId, newTask)` |
+| read | `tasksRepository.getTask(taskId)`, `getAllTasks(eventId)` |
+
+**Before calling.** Check the role with `event.canEditTask`, `canDeleteTask`,
+`canMarkTaskDone` or `canAct(uid, Permission.CAN_TAKE_TASK)` (see [[How roles work]]): the
+repositories do not.
+
 ## Read more
 
 - [[Tasks]], [[Tasks overview]], [[Task details]], [[My tasks]], [[Create task]], [[Edit task]]

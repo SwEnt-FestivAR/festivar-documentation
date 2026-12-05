@@ -68,6 +68,16 @@ Every object is **immutable** in the code: a change builds a new copy that check
 rules again (an event always has exactly one owner, a task never has more assignees than
 its maximum, and so on). Breaking a rule throws before anything is saved.
 
+## In the code
+
+Each object of the diagram is a Kotlin data class in `model/`, immutable: `Event`,
+`Task`, `User`, `Chat`, `Announcement`, `VoiceNote`. A change is a call that returns a new
+version (`event.addMember(user)`, `task.complete()`), which checks its rules and throws if
+one is broken; the new version is then saved. The "contains" of the diagram is a field
+holding the objects (`event.tasks`, `event.announcements`) and a "points to" is a field
+holding ids (`event.chatIds`, the joined events of a user). How each one is saved is in
+[[How data is saved]].
+
 ## Read more
 
 - [[Events model]], [[Tasks model]], [[Chat model]], [[Announcements model]], [[Users model]]
