@@ -1,76 +1,82 @@
 ---
-description: "How the app is put together on screen: one activity, one navigation graph, the sign-in gate and the three tabs of the bottom bar."
+description: "How screens are wired together: one NavGraph per feature, one Navigator per screen, and the routes of AppScreens."
 tags: [guide]
 ---
-FestivAR is one Android activity showing one Compose navigation graph. Every screen is a
-**destination** of that graph, reached by a route name such as `EventDetails/{eventId}`.
+Navigation in FestivAR rests on three things: **routes**, written in `AppScreens`; one
+**NavGraph** per feature, which says which screen each route shows; and one **Navigator**
+per screen, which says where the screen can go next. Screens themselves never navigate.
 
-## The shell around the screens
+## The three pieces
+
+- **`AppScreens`** (in `navigation/`) is an enum with one name per screen (`TaskDetails`,
+  `EditTask`, ...). For screens that take arguments it also has a function that builds the
+  route, such as `AppScreens.editTask(taskId)` → `"EditTask/abc123"`. Routes are always built
+  through these functions, never typed by hand.
+- **A NavGraph** is a function `NavGraphBuilder.taskGraph(...)` in the feature's folder
+  (`navigation/task/TaskNavGraph.kt`). For each route it declares a `composable(...)` that
+  reads the arguments, creates the view model and draws the screen. There are six:
+  `authGraph`, `eventGraph`, `taskGraph`, `announcementGraph`, `chatGraph` and
+  `profileGraph`.
+- **A Navigator** is a small class next to the graph (`TaskDetailsNavigator`), built with the
+  `navController`. It holds one lambda per way out of the screen: `onBack`, `onEdit`,
+  `onTaskDeleted`, ... The graph passes these lambdas to the screen.
 
 ```nest
-MainActivity :: splash screen, saved theme and language, portrait only
-  FestivAR :: the root composable, created once
-    DataRepository :: one for the whole app, handed to every screen
-    Scaffold
-      Bottom bar :: three tabs, shown on six screens
-      NavHost :: one flat graph of 22 destinations
-        Sign-in screens {3} :: login, sign-up, forgotten password
-        Event screens {6} :: overview, create, join, details, edit, AR view
-        Task screens {5} :: overview, create, details, edit, my tasks
-        Announcement screens {4} :: feed, create, details, edit
-        Chat screens {3} :: overview, create, conversation
-        Profile {1}
-Settings :: a separate screen (its own activity), opened from the profile
+FestivAR :: the root, creates the navController
+  NavHost :: all routes in one flat graph
+    taskGraph :: one per feature, all added to the same NavHost
+      composable("TaskDetails/{taskId}")
+        TaskDetailsNavigator :: onBack, onEdit, onTaskDeleted
+        RequireSignedIn :: draws the screen only for a signed-in user
+          TaskDetailsScreen :: receives plain lambdas, never the navController
 ```
 
-Each feature registers its own destinations into the single graph; they are not nested
-graphs. A screen gets everything it needs from its route arguments and from the one
-`DataRepository`.
+So a screen only knows "call `onEdit(taskId)` when the edit button is tapped". The
+Navigator decides that this means `navController.navigate(AppScreens.editTask(taskId))`.
+Screens stay easy to test and to preview, since they need no navigation at all.
+
+## Adding a screen
+
+1. Add its name to `AppScreens`, and a route function if it takes arguments.
+2. In the feature's NavGraph, add a `composable(route = ..., arguments = ...)` for it.
+3. Wrap the screen in `RequireSignedIn`, unless it is one of the sign-in screens.
+4. Create a Navigator for every way the screen can leave, and pass its lambdas to the screen.
+   A screen whose only way out is "back" can use an inline `{ navController.popBackStack() }`
+   instead; the create and edit forms do that.
+5. If the bottom bar should show on it, add it to `bottomBarStateFor` (see below).
+
+A navigator looks like this:
+
+```kotlin
+class TaskDetailsNavigator(private val navController: NavHostController) {
+  val onBack: () -> Unit = { navController.popBackStack() }
+  val onTaskDeleted: () -> Unit = { navController.popBackStack() }
+  val onEdit: (taskId: String) -> Unit = { taskId ->
+    navController.navigate(AppScreens.editTask(taskId)) { launchSingleTop = true }
+  }
+}
+```
+
+`launchSingleTop` keeps a double tap from opening the same screen twice.
 
 ## The sign-in gate
 
-Every destination outside the three sign-in screens is wrapped in a **gate**. The gate
-watches the signed-in account: while there is one, it shows the screen; as soon as there
-is none, it opens the login and clears the whole history, so "back" cannot return to a
-screen that needs an account.
-
-```flow
-App start -[signed in]-> Events overview
-App start -[no account]-> Login
-Login -[signed in or signed up]-> Events overview :: the history is cleared
-Any screen -[signed out]-> Login :: the gate notices it even while the screen is open
-```
-
-The gate only checks that someone is signed in. What that person may do in an event is
-decided by their role, screen by screen: see [[How roles work]].
-
-## From one screen to the next
-
-Almost everything starts from an event.
-
-```flow
-Events overview -> Event details -> Tasks -> Task details -> Edit task
-Event details -> Announcements -> Announcement details -> Edit announcement
-Event details -> Chats -> Conversation
-Event details -> AR view
-Events overview -> Join event -[code accepted]-> Event details :: back skips the join screen
-```
+`RequireSignedIn` wraps every screen that needs an account. It watches who is signed in:
+while someone is, it draws the screen and hands it that user; as soon as nobody is, it
+opens the login and clears the history, so "back" cannot return to a screen that needs an
+account. The app starts on the events overview when someone is already signed in, else on
+the login. What a signed-in person may *do* in an event is decided by their role: see
+[[How roles work]].
 
 ## The bottom bar
 
-```nest
-Bottom bar :: drawn once by the root, not by each screen
-  Events tab :: events overview
-    event details, event tasks, task details :: shown "nested" under the tab
-  My tasks tab :: every task the user took, in all events
-    task details :: when opened from here
-  Profile tab
-```
-
-The selected tab is not stored: it is worked out from the current route every time. Task
-details remembers where it was opened from (`from=MY_TASKS` or the event), so it keeps the
-right tab. Tapping the selected tab while a nested screen is shown goes back to the tab's
-first screen. The bar is hidden on forms, sign-in screens, chats, announcements and AR.
+The bar is drawn once, by the root, around the NavHost, not by each screen. It has three
+tabs: Events, My tasks and Profile. The selected tab is never stored: `bottomBarStateFor`
+works it out from the current route each time, and returns nothing on screens without a
+bar (forms, sign-in, chats, announcements, AR). Task details is shown under My tasks when
+its route says `from=MY_TASKS`, else under Events. Tab taps go through
+`BottomBarNavigator`, which also brings a tab back to its first screen when it is tapped
+again.
 
 ## Read more
 

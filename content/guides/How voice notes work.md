@@ -70,15 +70,63 @@ only an unused file is left in storage.
 ## The pieces in the code
 
 ```nest
-Voice notes in the code
-  Task details screen
-    VoiceNoteController :: ties the pieces to one task
+Task details screen
+  TaskDetailsViewModel :: gets the services when the screen is opened
+    VoiceNoteController :: the voice note section of one task
+      VoiceNoteRecording :: record, send, retry
+      VoiceNotePlayback :: play, pause, seek
+      VoiceNoteDeletion :: delete
+    VoiceNoteServices :: all three or none
       VoiceRecorder :: records, gives a temporary file {phone}
       AudioRepository :: uploads and deletes files {Storage}
       VoicePlayer :: plays from a URL {phone}
-  model
-    VoiceNote :: the description saved in the task
+model
+  Task :: attachVoiceNote, removeVoiceNote
+  VoiceNote :: the description saved in the task
 ```
+
+## The contracts: what to know before changing anything
+
+The recorder, the storage and the player never call each other. Each one only implements
+an interface, and all these interfaces sit in one file, `model/audio/AudioContracts.kt`. It
+is the place to read first: its header lists, step by step, how the pieces must be used.
+Most of the voice note code is the task details view model following that list.
+
+**The three interfaces.**
+
+| Interface | What it does | Its state |
+| --- | --- | --- |
+| `VoiceRecorder` | `start`, `pause`, `resume`, `stop` (gives an `Audio`), `cancel` | `RecorderState`: Idle, Recording (elapsed time, paused or not), Failed |
+| `AudioRepository` | `upload(audio, taskId)` gives the URL, `delete(url)` | none: both are `suspend` and throw `IOException` |
+| `VoicePlayer` | `play(url)`, `pause`, `resume`, `stop`, `seekTo`, `release` | `PlayerState`: Idle, Playing, Paused, Failed, plus a `position` |
+
+The screen only shows these states; it never asks the recorder or the player directly.
+
+**Who owns the temporary file.** `VoiceRecorder.stop()` returns an `Audio`: a file on the
+phone, its duration and its waveform. From that moment the caller owns the file and must
+delete it, whether the upload worked or not. If recording fails, the recorder deletes the
+file itself.
+
+**The order of the steps.** Adding a note is always: check the microphone permission,
+record, `stop`, `upload`, delete the local file, build a `VoiceNote` with the URL, call
+`task.attachVoiceNote(note)`, then save the returned task. Removing is the reverse order:
+`task.removeVoiceNote()`, save the task, and only then `AudioRepository.delete(url)`. The
+task is always saved before the file is deleted, so a failure can leave an unused file in
+storage, never a task pointing to a missing file.
+
+**What the model refuses.** A `Task` is immutable: `attachVoiceNote` returns a new task,
+and throws if the task already has a note. A `VoiceNote` refuses a blank id or URL, a
+duration that is not positive, and waveform bars outside 0–1. The model does **not** check
+permissions: the caller must check that the user may edit the task.
+
+**All the services or none.** The task details view model gets a `VoiceNoteServices`
+(recorder, storage, player) from the root of the app, through `taskGraph`. Without one
+(`taskGraph`'s default) the section is read-only: nothing can be recorded, deleted or
+played. To test voice notes, pass fakes of the three interfaces.
+
+**Release the player.** `VoicePlayer.release()` must be called when the screen is closed;
+the player cannot be used after that. The view model does it in `onCleared`, through the
+controller.
 
 ## Read more
 
