@@ -4,16 +4,15 @@
 //             page, a step lighter than the page in dark mode.
 // --lime      the app's lime yellow, for filled accents (the current tab), in both modes.
 // --on-lime   text drawn on --lime.
-// --logo      the logo: the text color, as the app draws it.
+// --logo      the logo: the app's lime, in both modes.
 
 :root {
   --surface: #ffffff;
   --lime: #dff26b;
   --on-lime: #121411;
-  --logo: #121411;
+  --logo: #dcf26b;
 }
 
 :root[saved-theme="dark"] {
   --surface: #1a1c18;
-  --logo: #f4f5ef;
 }

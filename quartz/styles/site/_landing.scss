@@ -37,6 +37,19 @@ body[data-slug="index"] {
   .article-title {
     font-size: 2.6rem;
     margin-bottom: 0.5rem;
+
+    // The logo, large and in the app's lime, above the title, as on the app's splash
+    // screen. The URL is relative to the stylesheet at the site root (see _logo.scss).
+    &::before {
+      content: "";
+      display: block;
+      width: 4.5rem;
+      height: 4.5rem;
+      margin-bottom: 1.25rem;
+      background-color: var(--logo);
+      mask: url("static/logo.svg") center / contain no-repeat;
+      -webkit-mask: url("static/logo.svg") center / contain no-repeat;
+    }
   }
 
   article > p:first-child {
