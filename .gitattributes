@@ -1,0 +1,3 @@
+# Keep LF line endings everywhere: bash scripts and site.env break with CRLF.
+* text=auto eol=lf
+*.png binary
