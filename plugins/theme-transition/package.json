@@ -1,0 +1,32 @@
+{
+  "name": "theme-transition",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Switches between light and dark mode with a circle that grows from the theme button.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    }
+  },
+  "quartz": {
+    "name": "theme-transition",
+    "displayName": "Theme transition",
+    "category": "component",
+    "quartzVersion": ">=5.4.0",
+    "components": {
+      "ThemeTransition": {
+        "displayName": "Theme transition",
+        "description": "Renders nothing; adds the script and styles of the circular theme switch",
+        "defaultPosition": "afterBody",
+        "defaultPriority": 100
+      }
+    }
+  }
+}

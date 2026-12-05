@@ -1,0 +1,11 @@
+/* The circle is animated by the script; turn off the browser's default cross-fade so the
+   old theme stays fully visible until the circle covers it. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
