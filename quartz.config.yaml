@@ -56,9 +56,20 @@ plugins:
   # The notes are documentation, not a blog: no comments, no encrypted pages.
   - source: "@quartz-community/encrypted-pages"
     enabled: false
+  # The notes have no math, but Android format strings such as "%1$s to %2$s" would be
+  # rendered as LaTeX. Turning it off also drops the KaTeX stylesheet loaded from a CDN.
+  - source: "@quartz-community/latex"
+    enabled: false
+  # GitHub Pages deployed from Actions needs no CNAME file, and the plugin would write
+  # "swent-festivar.github.io" into one (the host part of baseUrl).
+  - source: "@quartz-community/cname"
+    enabled: false
   - source: "@quartz-community/footer"
     options:
       links:
+        # Options merge with the defaults: null drops Quartz's own footer links.
+        GitHub: null
+        Discord Community: null
         FestivAR: https://github.com/SwEnt-FestivAR/FestivAR
         Notes source: https://github.com/SwEnt-FestivAR/FestivAR/tree/main/festivar-obsidian
         Site source: https://github.com/SwEnt-FestivAR/obsidian-notes
