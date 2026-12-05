@@ -1,0 +1,27 @@
+// Puts the logo before the site title in the sidebar.
+//
+// The logo (quartz/static/logo.svg) is used as a mask filled with var(--secondary),
+// so it stays the site's violet but follows the light/dark theme shade.
+// The URL is relative to the stylesheet at the site root, which keeps it working
+// when the site is served from a sub-path such as /obsidian-notes/.
+
+.page-title a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    background-color: var(--secondary);
+    mask: url("static/logo.svg") center / contain no-repeat;
+    -webkit-mask: url("static/logo.svg") center / contain no-repeat;
+    transition: transform 0.4s ease;
+  }
+
+  &:hover::before {
+    transform: rotate(30deg);
+  }
+}
