@@ -1,0 +1,144 @@
+// Diagrams of the guides, generated from ```nest and ```flow blocks by
+// scripts/content/lib/diagrams/. Only theme variables are used, so they follow light and
+// dark mode.
+
+@use "../variables.scss" as *;
+
+.dg {
+  margin: 1.25rem 0 1.75rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+
+  code {
+    font-size: 0.85em;
+  }
+}
+
+// Shared pieces of a node: label, storage badge, explanation.
+.dg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.5rem;
+}
+
+.dg-label {
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.dg-badge {
+  font-family: var(--codeFont);
+  font-size: 0.7rem;
+  color: var(--secondary);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 0.45rem;
+}
+
+.dg-note {
+  flex-basis: 100%;
+  color: var(--gray);
+  font-size: 0.82rem;
+}
+
+// nest: boxes inside boxes. Each level adds a faint grey layer, so depth stays readable.
+.dg-nest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dg-node {
+  border: 1px solid var(--lightgray);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem 0.8rem;
+  background: color-mix(in srgb, var(--gray) 6%, transparent);
+
+  > .dg-head .dg-label {
+    border-left: 3px solid var(--secondary);
+    padding-left: 0.45rem;
+  }
+}
+
+.dg-children {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+
+  > .dg-node:not(.dg-leaf) {
+    flex: 1 1 100%;
+  }
+}
+
+.dg-node.dg-leaf {
+  flex: 1 1 13rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  background: var(--light);
+
+  > .dg-head .dg-label {
+    border-left: none;
+    padding-left: 0;
+    font-weight: 600;
+  }
+}
+
+// flow: steps joined by arrows, one chain per row.
+.dg-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 12px;
+}
+
+.dg-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dg-step {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+  background: var(--light);
+  color: var(--dark);
+  font-weight: 600;
+}
+
+.dg-arrow {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2rem;
+  color: var(--secondary);
+
+  &::after {
+    content: "→";
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+}
+
+.dg-arrow-label {
+  font-size: 0.72rem;
+  color: var(--gray);
+  white-space: nowrap;
+}
+
+.dg-row-note {
+  margin: 0.3rem 0 0 0.2rem;
+  color: var(--gray);
+  font-size: 0.82rem;
+}
+
+@media all and ($mobile) {
+  .dg-node.dg-leaf {
+    flex-basis: 100%;
+  }
+}
