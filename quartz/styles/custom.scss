@@ -1,5 +1,6 @@
 // Site styles, loaded by Quartz after its own (and outside its cascade layers, so these win).
 // Each concern has its own partial in ./site/.
 @use "./variables.scss" as *;
+@use "./site/header";
 @use "./site/logo";
 @use "./site/cards";

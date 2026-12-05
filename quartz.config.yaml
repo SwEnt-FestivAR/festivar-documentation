@@ -5,8 +5,8 @@
 extends: default
 
 configuration:
-  pageTitle: FestivAR notes
-  pageTitleSuffix: " · FestivAR notes"
+  pageTitle: FestivAR code explanation
+  pageTitleSuffix: " · FestivAR code explanation"
   locale: en-US
   baseUrl: swent-festivar.github.io/code-explanation
 
@@ -28,28 +28,29 @@ configuration:
       header: Schibsted Grotesk
       body: Source Sans Pro
       code: IBM Plex Mono
-    # Violet accent, matching the logo. Both schemes are kept: the darkmode
-    # plugin (enabled by default) adds the light/dark toggle.
+    # Neutral greys for backgrounds, borders and text; violet only for the accent
+    # (links, logo, active states). Both schemes are kept: the darkmode plugin adds
+    # the light/dark switch, moved to the header below.
     colors:
       lightMode:
-        light: "#fbfaff"
-        lightgray: "#e6e2f3"
-        gray: "#8a849c"
-        darkgray: "#3f3b4d"
-        dark: "#1f1b2e"
+        light: "#fdfdfd"
+        lightgray: "#e4e4e7"
+        gray: "#8b8b93"
+        darkgray: "#3a3a40"
+        dark: "#18181b"
         secondary: "#6d28d9"
         tertiary: "#a855f7"
-        highlight: rgba(139, 92, 246, 0.10)
+        highlight: rgba(124, 58, 237, 0.08)
         textHighlight: "#c4b5fd88"
       darkMode:
-        light: "#14121c"
-        lightgray: "#2e2a3d"
-        gray: "#6f6a82"
-        darkgray: "#d6d3e0"
-        dark: "#f1eff8"
+        light: "#161618"
+        lightgray: "#2c2c30"
+        gray: "#73737c"
+        darkgray: "#d4d4d8"
+        dark: "#f4f4f5"
         secondary: "#a78bfa"
         tertiary: "#c4b5fd"
-        highlight: rgba(167, 139, 250, 0.12)
+        highlight: rgba(167, 139, 250, 0.10)
         textHighlight: "#7c3aed88"
 
 plugins:
@@ -73,3 +74,37 @@ plugins:
         FestivAR: https://github.com/SwEnt-FestivAR/FestivAR
         Notes source: https://github.com/SwEnt-FestivAR/FestivAR/tree/main/festivar-obsidian
         Site source: https://github.com/SwEnt-FestivAR/code-explanation
+
+  # Header: a bar across the top of every page with the title on the left and search,
+  # reader mode and the light/dark switch on the right (styles: quartz/styles/site/_header.scss).
+  - source: "@quartz-community/page-title"
+    layout:
+      position: header
+      priority: 10
+  - source: "@quartz-community/search"
+    layout:
+      position: header
+      priority: 20
+      group: null
+      groupOptions: null
+  - source: "@quartz-community/reader-mode"
+    layout:
+      position: header
+      priority: 30
+      group: null
+  - source: "@quartz-community/darkmode"
+    layout:
+      position: header
+      priority: 40
+      group: null
+
+  # Only tags are listed in the properties box; guides keep their description for cards.
+  - source: "@quartz-community/note-properties"
+    options:
+      includedProperties:
+        - tags
+
+  # This repository's own plugin (plugins/theme-transition): the circular light/dark switch.
+  # The path is relative to the Quartz checkout in .build/quartz, where the build runs.
+  - source: ../../plugins/theme-transition
+    enabled: true

@@ -26,7 +26,12 @@ node "$ROOT/scripts/content/prepare.mjs" "$CONTENT_DIR"
 
 bash "$STEPS/apply-overlay.sh"
 
+cd "$QUARTZ_DIR"
+# Links this repository's own plugins (plugins/) into Quartz. The default plugins ship
+# with Quartz as npm packages, already installed by `npm ci`.
+log "Installing site plugins"
+npx quartz plugin install
+
 log "Building site into $OUTPUT_DIR"
 rm -rf "$OUTPUT_DIR"
-cd "$QUARTZ_DIR"
 npx quartz build --directory "$CONTENT_DIR" --output "$OUTPUT_DIR" "$@"

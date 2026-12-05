@@ -1,0 +1,81 @@
+// Top bar: the components placed in the "header" layout slot (site title, search,
+// reader mode, light/dark switch; see quartz.config.yaml).
+//
+// Quartz renders that slot as a <header> at the top of the centre column. Here it is
+// pulled out of the column and fixed across the whole width of the window, and the
+// rest of the page is pushed down by its height.
+
+@use "../variables.scss" as *;
+
+:root {
+  --site-header-height: 3.75rem;
+}
+
+body {
+  padding-top: var(--site-header-height);
+}
+
+.page-header > header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: var(--site-header-height);
+  margin: 0;
+  padding: 0 max(1.5rem, calc((100vw - 1500px) / 2 + 1.5rem));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--light);
+  border-bottom: 1px solid var(--lightgray);
+
+  // The title takes the free space, so the controls sit on the right.
+  .page-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.3rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .search {
+    flex: 0 1 16rem;
+  }
+}
+
+// The sticky sidebars start below the bar instead of under it. Quartz leaves a large
+// top margin for its own title; with the bar, a smaller one is enough.
+.page > #quartz-body .sidebar {
+  top: var(--site-header-height);
+}
+
+@media all and not ($mobile) {
+  .page > #quartz-body .sidebar {
+    padding-top: 2rem;
+  }
+
+  .page > #quartz-body .page-header {
+    margin-top: 2rem;
+  }
+}
+
+@media all and not ($mobile) {
+  .page > #quartz-body .sidebar {
+    height: calc(100vh - var(--site-header-height));
+  }
+}
+
+@media all and ($mobile) {
+  .page-header > header {
+    gap: 0.75rem;
+
+    .page-title {
+      font-size: 1.05rem;
+    }
+
+    .readermode {
+      display: none;
+    }
+  }
+}
