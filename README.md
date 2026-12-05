@@ -1,23 +1,29 @@
 # FestivAR code explanation
 
+[![FestivAR code explanation: open the site](assets/banner.svg)](https://swent-festivar.github.io/code-explanation/)
+
 A website that explains how the FestivAR app is built, made with
 [Quartz](https://quartz.jzhao.xyz/) and published on GitHub Pages:
 **https://swent-festivar.github.io/code-explanation/**
 
-It has two parts, both reached from cards on the landing page:
+It has three parts, reached from cards on the landing page and from the tabs of the top bar:
 
 - **How it works** (`/guides/`): hand-written guides on the main ideas of the app (roles,
   voice notes, navigation, the data model, ...), with diagrams of what contains what and
-  how things move. They live in this repository, in [`content/guides/`](content/guides/),
-  and only change when someone edits them.
+  how things move. Each ends with **In the code**: the classes and calls to use when working
+  on it. They live in this repository, in [`content/guides/`](content/guides/), and only
+  change when someone edits them.
 - **Feature notes** (`/notes/`): the FestivAR Obsidian vault
   ([`festivar-obsidian/`](https://github.com/SwEnt-FestivAR/FestivAR/tree/main/festivar-obsidian)),
   one note per screen, model and component. This repository holds none of them: every build
   clones the vault fresh from FestivAR, read-only.
+- **Dependencies** (`/dependencies`): every library and build tool of the app, by category,
+  with what it is used for ([`content/dependencies.md`](content/dependencies.md), written by
+  hand from FestivAR's Gradle files).
 
 The site has working `[[wikilinks]]`, backlinks, a graph view, full-text search, and a
-top bar with the site name, search and a light/dark switch that changes theme in a circle
-growing from the button.
+top bar with the site name, the tabs, search and a light/dark switch that changes theme in
+a circle growing from the button. Its colors are those of the FestivAR app.
 
 ## How it updates
 
@@ -66,12 +72,14 @@ jobs:
 | `quartz.config.yaml` | Site configuration, as changes over Quartz's defaults |
 | `content/index.md` | The landing page |
 | `content/guides/` | The "How it works" guides and their index |
+| `content/dependencies.md` | The dependencies page |
+| `assets/banner.svg` | The banner at the top of this README |
 | `quartz/static/` | `logo.svg` (site title) and `icon.png` (favicon) |
-| `quartz/styles/custom.scss` | Entry of the site styles; one partial per concern in `site/` (header, logo, cards, diagrams, landing) |
+| `quartz/styles/custom.scss` | Entry of the site styles; one partial per concern in `site/` (colors, header, logo, explorer, cards, diagrams, landing) |
 | `plugins/theme-transition/` | Local Quartz plugin: the circular light/dark transition |
-| `scripts/build.sh` | Builds the site; runs the steps below in order |
-| `scripts/steps/` | `fetch-quartz.sh`, `fetch-vault.sh`, `apply-overlay.sh` |
-| `scripts/lib/common.sh` | Shared shell helpers, loads `site.env` |
+| `plugins/site-nav/` | Local Quartz plugin: the tabs of the top bar |
+| `scripts/build.mjs` | Builds the site; runs the steps below in order |
+| `scripts/build/` | One module per step (`fetch-quartz`, `fetch-vault`, `apply-overlay`, `install-plugins`), plus `env.mjs` (reads `site.env`) and `run.mjs` (runs commands) |
 | `scripts/content/prepare.mjs` | Assembles the content folder; runs `scripts/content/steps/` in order |
 | `scripts/content/steps/` | One file per step: assemble, dates, fix notes, notes home, site pages |
 | `scripts/content/lib/` | One module per job: frontmatter, sanitizing, site index, slugs, cards, git dates, `diagrams/` |
@@ -96,11 +104,16 @@ jobs:
    - in the site's own pages: draws the diagrams, and turns link lists into cards on pages
      that ask for it (see below).
 4. **Overlay**: copies `quartz.config.yaml`, `quartz/static/` and `quartz/styles/` over Quartz.
-5. **Build**: `quartz build` into `.build/public`, which the workflow deploys.
+5. **Plugins**: links `plugins/` into Quartz (a junction on Windows, which needs no
+   special rights) and installs them.
+6. **Build**: `quartz build` into `.build/public`, which the workflow deploys.
+
+The whole build is Node.js: no shell script, so it runs the same on Windows, macOS and
+Linux.
 
 ## Working locally
 
-Needs Node.js 22.22 or later, git and bash (Git Bash on Windows).
+Needs Node.js 22.22 or later and git.
 
 ```sh
 npm test          # tests of the content scripts
