@@ -53,16 +53,11 @@ body {
 @media all and not ($mobile) {
   .page > #quartz-body .sidebar {
     padding-top: 2rem;
+    height: calc(100vh - var(--site-header-height));
   }
 
   .page > #quartz-body .page-header {
     margin-top: 2rem;
-  }
-}
-
-@media all and not ($mobile) {
-  .page > #quartz-body .sidebar {
-    height: calc(100vh - var(--site-header-height));
   }
 }
 
@@ -71,7 +66,25 @@ body {
     gap: 0.75rem;
 
     .page-title {
-      font-size: 1.05rem;
+      font-size: 0.95rem;
+
+      * {
+        white-space: nowrap;
+      }
+    }
+
+    // On a phone the search box shrinks to its icon, so the title keeps one line.
+    .search {
+      flex: 0 0 auto;
+    }
+
+    .search-button {
+      width: auto;
+      min-width: 0;
+
+      p {
+        display: none;
+      }
     }
 
     .readermode {
