@@ -1,0 +1,14 @@
+// The explorer in the left sidebar: folder names in the text color instead of the accent,
+// and the current page in bold rather than in color.
+
+.explorer {
+  .folder-container,
+  .folder-icon {
+    color: var(--dark);
+  }
+
+  .active {
+    color: var(--dark);
+    font-weight: 700;
+  }
+}

@@ -7,6 +7,8 @@ extends: default
 configuration:
   pageTitle: FestivAR code explanation
   pageTitleSuffix: " · FestivAR code explanation"
+  # No preview of the linked page on hover.
+  enablePopovers: false
   locale: en-US
   baseUrl: swent-festivar.github.io/code-explanation
 
@@ -25,33 +27,34 @@ configuration:
 
   theme:
     typography:
-      header: Schibsted Grotesk
-      body: Source Sans Pro
+      header: Inter
+      body: Inter
       code: IBM Plex Mono
-    # Neutral greys for backgrounds, borders and text; violet only for the accent
-    # (links, logo, active states). Both schemes are kept: the darkmode plugin adds
-    # the light/dark switch, moved to the header below.
+    # The colors of the FestivAR app: a near-black with a hint of green, a warm off-white,
+    # and its lime yellow as the accent. Lime is not readable on white, so links in light
+    # mode use a dark olive of the same hue. Both schemes are kept: the darkmode plugin adds
+    # the switch, in the header.
     colors:
       lightMode:
-        light: "#fdfdfd"
-        lightgray: "#e4e4e7"
-        gray: "#8b8b93"
-        darkgray: "#3a3a40"
-        dark: "#18181b"
-        secondary: "#6d28d9"
-        tertiary: "#a855f7"
-        highlight: rgba(124, 58, 237, 0.08)
-        textHighlight: "#c4b5fd88"
+        light: "#f7f7f2"
+        lightgray: "#e2e3da"
+        gray: "#72756b"
+        darkgray: "#2b2d27"
+        dark: "#121411"
+        secondary: "#4d6600"
+        tertiary: "#7a9a00"
+        highlight: rgba(18, 20, 17, 0.045)
+        textHighlight: "#e2f56baa"
       darkMode:
-        light: "#161618"
-        lightgray: "#2c2c30"
-        gray: "#73737c"
-        darkgray: "#d4d4d8"
-        dark: "#f4f4f5"
-        secondary: "#a78bfa"
-        tertiary: "#c4b5fd"
-        highlight: rgba(167, 139, 250, 0.10)
-        textHighlight: "#7c3aed88"
+        light: "#121411"
+        lightgray: "#2a2d26"
+        gray: "#898e82"
+        darkgray: "#d8dbd1"
+        dark: "#f4f5ef"
+        secondary: "#dcf26b"
+        tertiary: "#ecf8a6"
+        highlight: rgba(220, 242, 107, 0.07)
+        textHighlight: "#dcf26b55"
 
 plugins:
   # The notes are documentation, not a blog: no comments, no encrypted pages.
@@ -107,6 +110,10 @@ plugins:
   # This repository's own plugin (plugins/theme-transition): the circular light/dark switch.
   # The path is relative to the Quartz checkout in .build/quartz, where the build runs.
   - source: ../../plugins/theme-transition
+    enabled: true
+
+  # Tabs in the top bar: Home, How it works, Feature notes (plugins/site-nav).
+  - source: ../../plugins/site-nav
     enabled: true
 
   # Page dates are written into the frontmatter at build time, from the history of the

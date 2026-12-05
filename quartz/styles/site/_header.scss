@@ -1,4 +1,4 @@
-// Top bar: the components placed in the "header" layout slot (site title, search,
+// Top bar: the components placed in the "header" layout slot (site title, tabs, search,
 // reader mode, light/dark switch; see quartz.config.yaml).
 //
 // Quartz renders that slot as a <header> at the top of the centre column. Here it is
@@ -8,7 +8,7 @@
 @use "../variables.scss" as *;
 
 :root {
-  --site-header-height: 3.75rem;
+  --site-header-height: 4rem;
 }
 
 body {
@@ -29,14 +29,23 @@ body {
   background: var(--light);
   border-bottom: 1px solid var(--lightgray);
 
-  // The title takes the free space, so the controls sit on the right.
+  // Title, then the tabs, which take the free space, so the controls sit on the right.
   .page-title {
-    flex: 1;
+    flex: 0 1 auto;
     min-width: 0;
-    font-size: 1.3rem;
+    margin-right: 1rem;
+    font-size: 1.25rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .site-nav {
+    margin-right: auto;
+  }
+
+  .page-title a {
+    color: var(--dark);
   }
 
   .search {
@@ -65,7 +74,10 @@ body {
   .page-header > header {
     gap: 0.75rem;
 
+    // No tabs on a phone: the title takes the free space instead.
     .page-title {
+      flex: 1;
+      margin-right: 0;
       font-size: 0.95rem;
 
       * {
