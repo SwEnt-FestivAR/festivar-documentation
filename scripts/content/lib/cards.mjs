@@ -1,0 +1,68 @@
+// Renders the homepage cards as raw HTML, embedded in the generated index.md.
+// Styles: quartz/styles/site/_cards.scss.
+//
+// Each card is written on a single line with no indentation: in Markdown, an indented
+// line would become a code block and a blank line would end the HTML block.
+
+import { escapeHtml, renderInline } from "./markdown.mjs";
+
+/**
+ * @typedef {object} Card
+ * @property {string} title        card heading (plain text)
+ * @property {string} url          site-relative URL of the target note
+ * @property {string} summary      one line of inline Markdown
+ * @property {number} [noteCount]  notes in the area, shown in the footer
+ */
+
+/** Longest summary shown, in characters; longer ones are cut at a word boundary. */
+const MAX_SUMMARY = 180;
+
+/**
+ * Upper-cases the first letter: Home.md summaries follow a colon ("login, sign-up, ..."),
+ * but on a card they start a sentence.
+ * @param {string} text
+ */
+function capitalize(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** @param {string} text */
+function shorten(text) {
+  if (text.length <= MAX_SUMMARY) return text;
+  const cut = text.slice(0, MAX_SUMMARY);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${cut.slice(0, lastSpace > 0 ? lastSpace : MAX_SUMMARY).replace(/[,;:.]$/, "")}…`;
+}
+
+/** @param {number} [count] */
+function renderFooter(count) {
+  const label = count === undefined ? "Open" : `${count} note${count === 1 ? "" : "s"}`;
+  return `<span class="feature-card__meta">${label}<span class="feature-card__arrow" aria-hidden="true">→</span></span>`;
+}
+
+/**
+ * Renders one card. The `./` prefix makes the link relative to the homepage
+ * (the site root), so it works under any base path, such as /obsidian-notes/.
+ *
+ * @param {Card} card
+ * @returns {string} one line of HTML
+ */
+export function renderCard(card) {
+  return [
+    `<a class="feature-card internal" href="./${escapeHtml(card.url)}">`,
+    `<span class="feature-card__title">${escapeHtml(card.title)}</span>`,
+    card.summary ? `<span class="feature-card__summary">${renderInline(capitalize(shorten(card.summary)))}</span>` : "",
+    renderFooter(card.noteCount),
+    "</a>",
+  ].join("");
+}
+
+/**
+ * Renders a grid of cards as an HTML block, surrounded by blank lines.
+ *
+ * @param {Card[]} cards
+ * @returns {string}
+ */
+export function renderGrid(cards) {
+  return ["", '<div class="feature-grid">', ...cards.map(renderCard), "</div>", ""].join("\n");
+}
