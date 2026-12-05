@@ -1,107 +1,35 @@
-// Turns the vault's Home.md into the site's homepage (index.md), with cards.
+// Turns the vault's Home.md into the index page of the notes section, with cards.
 //
-// Home.md stays the single source of the homepage text. Each run of list items of the
-// form `- [[Target]]: summary` becomes a grid of cards, in the same order and with the
-// same summaries. Areas (top-level folders) that Home.md never links get their own grid
-// at the end, so a new feature folder shows up on the homepage without editing Home.md.
+// Home.md stays the single source of that page's text. Each run of `- [[Target]]: summary`
+// items becomes a grid of cards (see link-cards.mjs). Areas (folders of the vault) that
+// Home.md never links get their own grid at the end, so a new feature folder shows up
+// without editing Home.md.
 
+import { cardFor, replaceLinkLists } from "./link-cards.mjs";
 import { renderGrid } from "./cards.mjs";
 import { splitFrontmatter } from "./markdown.mjs";
-import { noteUrl } from "./slug.mjs";
-
-/** `- [[Target]]: summary`, `- [[Target|Alias]] - summary`, or a bare `- [[Target]]`. */
-const LINK_ITEM = /^\s*[-*+]\s+\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]\s*(?:[:–—-]\s*(.*))?$/;
+import { listAreas } from "./site-index.mjs";
 
 /**
- * @typedef {import("./vault.mjs").Note} Note
- * @typedef {import("./vault.mjs").Area} Area
- * @typedef {import("./cards.mjs").Card} Card
- */
-
-/**
- * Builds the card for a link to `target`.
- *
- * @param {{ notes: Map<string, Note>, areas: Area[] }} vault
- * @returns {Card | undefined} undefined when the link does not resolve to a note
- */
-function cardFor(vault, target, alias, summary) {
-  const note = vault.notes.get(target.trim().toLowerCase());
-  if (!note) return undefined;
-  const area = vault.areas.find((a) => a.hubPath === note.relPath);
-  return {
-    title: alias?.trim() || note.name,
-    url: noteUrl(note.relPath),
-    summary: summary?.trim() || area?.summary || "",
-    noteCount: area?.noteCount,
-  };
-}
-
-/** @param {Area} area */
-function cardForArea(area) {
-  return {
-    title: area.name,
-    url: noteUrl(area.hubPath ?? `${area.name}/`),
-    summary: area.summary,
-    noteCount: area.noteCount,
-  };
-}
-
-/**
- * Replaces each run of link items with a card grid. A run containing a link that
- * does not resolve is left as a plain list, so nothing is silently dropped.
- *
- * @returns {{ lines: string[], linked: Set<string> }} new body lines, and the linked note paths
- */
-function replaceLinkLists(bodyLines, vault) {
-  const lines = [];
-  const linked = new Set();
-  let run = [];
-
-  const flush = () => {
-    if (run.length === 0) return;
-    const cards = run.map(({ match }) => cardFor(vault, match[1], match[2], match[3]));
-    if (cards.every(Boolean)) {
-      lines.push(renderGrid(cards));
-      cards.forEach((card, i) => linked.add(vault.notes.get(run[i].match[1].trim().toLowerCase()).relPath));
-    } else {
-      lines.push(...run.map(({ line }) => line));
-    }
-    run = [];
-  };
-
-  for (const line of bodyLines) {
-    const match = LINK_ITEM.exec(line);
-    if (match) run.push({ line, match });
-    else {
-      flush();
-      lines.push(line);
-    }
-  }
-  flush();
-  return { lines, linked };
-}
-
-/**
- * Generates the homepage.
- *
  * @param {string} homeSource contents of Home.md
- * @param {{ notes: Map<string, Note>, areas: Area[] }} vault
- * @returns {string} contents of index.md
+ * @param {import("./site-index.mjs").SiteIndex} site index of the assembled content
+ * @param {{ folder: string, title: string }} options the notes folder ("notes") and the page title
+ * @returns {string} contents of `<folder>/index.md`
  */
-export function buildHomepage(homeSource, vault) {
+export function buildNotesHome(homeSource, site, { folder, title }) {
+  const pagePath = `${folder}/index.md`;
   const { frontmatter, body } = splitFrontmatter(homeSource);
+
+  // The vault's own "# Title" is replaced by the section title.
   const bodyLines = body.split(/\r?\n/);
+  const heading = bodyLines.findIndex((line) => /^#\s+/.test(line));
+  if (heading >= 0) bodyLines.splice(heading, 1);
 
-  // The first "# Heading" becomes the page title; Quartz renders it above the content.
-  const titleIndex = bodyLines.findIndex((line) => /^#\s+/.test(line));
-  const title = titleIndex >= 0 ? bodyLines[titleIndex].replace(/^#\s+/, "").trim() : "Home";
-  if (titleIndex >= 0) bodyLines.splice(titleIndex, 1);
+  const { lines, linked } = replaceLinkLists(bodyLines, site, pagePath);
 
-  const { lines, linked } = replaceLinkLists(bodyLines, vault);
-
-  const unlisted = vault.areas.filter((area) => !linked.has(area.hubPath));
+  const unlisted = listAreas(site, folder).filter((area) => area.hub && !linked.has(area.hub.relPath));
   if (unlisted.length > 0) {
-    lines.push("", "## More areas", renderGrid(unlisted.map(cardForArea)));
+    lines.push("", "## More areas", renderGrid(unlisted.map((area) => cardFor(area.hub, pagePath))));
   }
 
   const meta = [`title: ${JSON.stringify(title)}`, frontmatter].filter(Boolean).join("\n");

@@ -1,64 +1,51 @@
-// Prepares a vault checkout for Quartz. Edits the folder in place, so only run it on
-// the throwaway clone made by scripts/steps/fetch-vault.sh.
+// Builds the content folder that Quartz turns into the site. Each step is its own module
+// in ./steps/; this file only runs them in order.
 //
-//   node scripts/content/prepare.mjs <vault-dir>
+//   node scripts/content/prepare.mjs --site content --vault-repo .build/vault \
+//     --vault-folder festivar-obsidian --repo . --out .build/content
 //
-// 1. Fixes every note: repairs frontmatter Quartz would reject (lib/frontmatter.mjs),
-//    then removes active HTML (lib/sanitize.mjs).
-// 2. Replaces Home.md with index.md, the homepage with feature cards (lib/homepage.mjs).
+//   --site          this repository's own pages (landing page, guides)
+//   --vault-repo    the clone of the FestivAR repository
+//   --vault-folder  the vault inside that clone
+//   --repo          this repository, for the dates of its pages
+//   --out           folder to (re)create; deleted first
 
-import fs from "node:fs";
 import path from "node:path";
-import { listMarkdownFiles } from "./lib/files.mjs";
-import { mergeDuplicateKeys } from "./lib/frontmatter.mjs";
-import { buildHomepage } from "./lib/homepage.mjs";
-import { sanitizeMarkdown } from "./lib/sanitize.mjs";
-import { indexVault } from "./lib/vault.mjs";
+import { parseArgs } from "node:util";
+import { assemble } from "./steps/assemble.mjs";
+import { addDates } from "./steps/dates.mjs";
+import { fixNotes } from "./steps/fix-notes.mjs";
+import { writeNotesHome } from "./steps/notes-home.mjs";
+import { renderSitePages } from "./steps/site-pages.mjs";
 
-/** The vault's home note, turned into the site's index page. */
-const HOME_NOTE = "Home.md";
+/** Where the vault goes in the site, and how its index page is made. */
+const NOTES = { folder: "notes", homeNote: "Home.md", title: "Feature notes" };
 
-/** Fixes applied to each note, in order. Each reports whether it changed the text. */
-const NOTE_FIXES = [
-  { title: "Duplicated frontmatter keys merged", apply: mergeDuplicateKeys },
-  { title: "Active HTML removed", apply: sanitizeMarkdown },
-];
-
-function fixNotes(vaultDir) {
-  let changed = 0;
-  for (const file of listMarkdownFiles(vaultDir)) {
-    const original = fs.readFileSync(file, "utf8");
-    let text = original;
-    for (const fix of NOTE_FIXES) {
-      const result = fix.apply(text);
-      if (!result.changed) continue;
-      text = result.text;
-      // GitHub Actions shows this as a warning annotation on the run.
-      console.log(`::warning title=${fix.title}::${path.relative(vaultDir, file)}`);
-    }
-    if (text === original) continue;
-    fs.writeFileSync(file, text);
-    changed += 1;
-  }
-  console.log(`Notes fixed: ${changed}`);
+const { values: args } = parseArgs({
+  options: {
+    site: { type: "string" },
+    "vault-repo": { type: "string" },
+    "vault-folder": { type: "string" },
+    repo: { type: "string" },
+    out: { type: "string" },
+  },
+});
+for (const name of ["site", "vault-repo", "vault-folder", "repo", "out"]) {
+  if (!args[name]) throw new Error(`missing --${name} (see the header of prepare.mjs)`);
 }
 
-function writeHomepage(vaultDir) {
-  const homeFile = path.join(vaultDir, HOME_NOTE);
-  if (!fs.existsSync(homeFile)) {
-    throw new Error(`${HOME_NOTE} not found in ${vaultDir}`);
-  }
-  const vault = indexVault(vaultDir);
-  const index = buildHomepage(fs.readFileSync(homeFile, "utf8"), vault);
-  fs.writeFileSync(path.join(vaultDir, "index.md"), index);
-  fs.rmSync(homeFile);
-  console.log(`Homepage written: ${vault.areas.length} areas`);
-}
+const out = path.resolve(args.out);
+const notesDir = path.join(out, NOTES.folder);
+const siteFolder = path.relative(path.resolve(args.repo), path.resolve(args.site)).split(path.sep).join("/");
 
-const vaultDir = process.argv[2];
-if (!vaultDir || !fs.existsSync(vaultDir)) {
-  console.error("usage: node scripts/content/prepare.mjs <vault-dir>");
-  process.exit(1);
-}
-fixNotes(path.resolve(vaultDir));
-writeHomepage(path.resolve(vaultDir));
+assemble({
+  out,
+  site: path.resolve(args.site),
+  vault: path.resolve(args["vault-repo"], args["vault-folder"]),
+  notesFolder: NOTES.folder,
+});
+addDates(notesDir, { repo: path.resolve(args["vault-repo"]), folder: args["vault-folder"] });
+addDates(out, { repo: path.resolve(args.repo), folder: siteFolder }, (file) => file.startsWith(notesDir + path.sep));
+fixNotes(notesDir);
+writeNotesHome(out, NOTES);
+renderSitePages(out, NOTES.folder);

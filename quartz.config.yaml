@@ -108,3 +108,18 @@ plugins:
   # The path is relative to the Quartz checkout in .build/quartz, where the build runs.
   - source: ../../plugins/theme-transition
     enabled: true
+
+  # Page dates are written into the frontmatter at build time, from the history of the
+  # repository each page comes from (scripts/content/steps/dates.mjs). The assembled
+  # content folder has no history of its own, so git is not asked.
+  - source: "@quartz-community/created-modified-date"
+    options:
+      priority:
+        - frontmatter
+        - filesystem
+
+  # The notes and guides are wrapped at about 100 columns: a single line break inside a
+  # paragraph is a space, as in CommonMark, not a <br>.
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    options:
+      strictLineBreaks: true

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Step 2: get a fresh, throwaway copy of the Obsidian vault.
+# Step 2: get a fresh, read-only copy of the Obsidian vault.
 #
-# The FestivAR repository is cloned with its full commit history (Quartz reads the
-# created/modified dates of each note from git) but without file contents outside the
+# The FestivAR repository is cloned with its full commit history (the dates of each
+# note are read from it, see scripts/content/steps/dates.mjs) but without file contents outside the
 # vault folder (partial clone + sparse checkout), so the clone stays small.
-# The copy is deleted and recloned on every run: later steps edit it in place.
+# The clone is deleted and recloned on every run, so it always matches the remote branch.
 set -euo pipefail
 source "$(dirname "$0")/../lib/common.sh"
 

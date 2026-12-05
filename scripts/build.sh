@@ -7,7 +7,8 @@
 # Steps (each one is its own script in scripts/steps/):
 #   1. fetch-quartz   pinned Quartz checkout + npm ci
 #   2. fetch-vault    fresh clone of the FestivAR vault
-#   3. prepare        sanitize the notes and generate the homepage (scripts/content/)
+#   3. prepare        assemble content/ of this repository and the vault into .build/content,
+#                     fix the notes, draw diagrams, generate card pages (scripts/content/)
 #   4. apply-overlay  copy config, logo and styles into Quartz
 #   5. quartz build
 set -euo pipefail
@@ -15,14 +16,19 @@ source "$(dirname "$0")/lib/common.sh"
 
 STEPS="$ROOT/scripts/steps"
 QUARTZ_DIR="$BUILD_DIR/quartz"
-CONTENT_DIR="$BUILD_DIR/vault/$VAULT_DIR"
+CONTENT_DIR="$BUILD_DIR/content"
 OUTPUT_DIR="$BUILD_DIR/public"
 
 bash "$STEPS/fetch-quartz.sh"
 bash "$STEPS/fetch-vault.sh"
 
 log "Preparing content"
-node "$ROOT/scripts/content/prepare.mjs" "$CONTENT_DIR"
+node "$ROOT/scripts/content/prepare.mjs" \
+  --site "$ROOT/content" \
+  --vault-repo "$BUILD_DIR/vault" \
+  --vault-folder "$VAULT_DIR" \
+  --repo "$ROOT" \
+  --out "$CONTENT_DIR"
 
 bash "$STEPS/apply-overlay.sh"
 
