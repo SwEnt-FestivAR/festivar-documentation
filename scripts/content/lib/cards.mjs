@@ -42,7 +42,7 @@ function renderFooter(count) {
 
 /**
  * Renders one card. The `./` prefix makes the link relative to the homepage
- * (the site root), so it works under any base path, such as /obsidian-notes/.
+ * (the site root), so it works under any base path, such as /code-explanation/.
  *
  * @param {Card} card
  * @returns {string} one line of HTML

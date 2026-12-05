@@ -1,5 +1,5 @@
 {
-  "name": "festivar-obsidian-notes",
+  "name": "festivar-code-explanation",
   "private": true,
   "description": "Publishes the FestivAR Obsidian vault as a website with Quartz.",
   "type": "module",

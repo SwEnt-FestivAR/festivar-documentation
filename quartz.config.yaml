@@ -8,7 +8,7 @@ configuration:
   pageTitle: FestivAR notes
   pageTitleSuffix: " · FestivAR notes"
   locale: en-US
-  baseUrl: swent-festivar.github.io/obsidian-notes
+  baseUrl: swent-festivar.github.io/code-explanation
 
   # Privacy: the default config sends page views to Plausible. This site tracks no one.
   analytics: null
@@ -72,4 +72,4 @@ plugins:
         Discord Community: null
         FestivAR: https://github.com/SwEnt-FestivAR/FestivAR
         Notes source: https://github.com/SwEnt-FestivAR/FestivAR/tree/main/festivar-obsidian
-        Site source: https://github.com/SwEnt-FestivAR/obsidian-notes
+        Site source: https://github.com/SwEnt-FestivAR/code-explanation
