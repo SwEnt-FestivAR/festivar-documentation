@@ -1,10 +1,10 @@
 # FestivAR documentation
 
-[![FestivAR documentation: open the site](assets/banner.svg)](https://swent-festivar.github.io/code-explanation/)
+[![FestivAR documentation: open the site](assets/banner.svg)](https://swent-festivar.github.io/festivar-documentation/)
 
 A website that explains how the FestivAR app is built, made with
 [Quartz](https://quartz.jzhao.xyz/) and published on GitHub Pages:
-**https://swent-festivar.github.io/code-explanation/**
+**https://swent-festivar.github.io/festivar-documentation/**
 
 It has three parts, reached from cards on the landing page and from the tabs of the top bar:
 
@@ -58,7 +58,7 @@ jobs:
           curl -fsS -X POST
           -H "Authorization: Bearer $TOKEN"
           -H "Accept: application/vnd.github+json"
-          https://api.github.com/repos/SwEnt-FestivAR/code-explanation/dispatches
+          https://api.github.com/repos/SwEnt-FestivAR/festivar-documentation/dispatches
           -d '{"event_type":"vault-updated"}'
         env:
           TOKEN: ${{ secrets.NOTES_SITE_TOKEN }}

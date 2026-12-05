@@ -10,7 +10,7 @@ configuration:
   # No preview of the linked page on hover.
   enablePopovers: false
   locale: en-US
-  baseUrl: swent-festivar.github.io/code-explanation
+  baseUrl: swent-festivar.github.io/festivar-documentation
 
   # Privacy: the default config sends page views to Plausible. This site tracks no one.
   analytics: null
@@ -76,7 +76,7 @@ plugins:
         Discord Community: null
         FestivAR: https://github.com/SwEnt-FestivAR/FestivAR
         Notes source: https://github.com/SwEnt-FestivAR/FestivAR/tree/main/festivar-obsidian
-        Site source: https://github.com/SwEnt-FestivAR/code-explanation
+        Site source: https://github.com/SwEnt-FestivAR/festivar-documentation
 
   # Header: a bar across the top of every page with the title on the left and search,
   # reader mode and the light/dark switch on the right (styles: quartz/styles/site/_header.scss).

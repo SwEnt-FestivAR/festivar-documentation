@@ -40,7 +40,7 @@ export function noteUrl(notePath) {
 
 /**
  * Returns the link from one page to another, relative to the first page's URL, so it
- * works wherever the site is served (for example under /code-explanation/).
+ * works wherever the site is served (for example under /festivar-documentation/).
  *
  * @param {string} fromPath content path of the page holding the link
  * @param {string} toPath content path of the target note
