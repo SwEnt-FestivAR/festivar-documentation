@@ -1,6 +1,6 @@
-# FestivAR code explanation
+# FestivAR documentation
 
-[![FestivAR code explanation: open the site](assets/banner.svg)](https://swent-festivar.github.io/code-explanation/)
+[![FestivAR documentation: open the site](assets/banner.svg)](https://swent-festivar.github.io/code-explanation/)
 
 A website that explains how the FestivAR app is built, made with
 [Quartz](https://quartz.jzhao.xyz/) and published on GitHub Pages:

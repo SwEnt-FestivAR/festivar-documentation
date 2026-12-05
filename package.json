@@ -1,7 +1,7 @@
 {
-  "name": "festivar-code-explanation",
+  "name": "festivar-documentation",
   "private": true,
-  "description": "Builds the FestivAR code explanation site (guides and the Obsidian notes) with Quartz.",
+  "description": "Builds the FestivAR documentation site (guides and the Obsidian notes) with Quartz.",
   "type": "module",
   "license": "MIT",
   "engines": {

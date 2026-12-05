@@ -1,5 +1,5 @@
 ---
-title: FestivAR code explanation
+title: FestivAR documentation
 cards: hub
 ---
 How the FestivAR app is built: big-picture guides that show how the pieces fit together,

@@ -5,8 +5,8 @@
 extends: default
 
 configuration:
-  pageTitle: FestivAR code explanation
-  pageTitleSuffix: " · FestivAR code explanation"
+  pageTitle: FestivAR documentation
+  pageTitleSuffix: " · FestivAR documentation"
   # No preview of the linked page on hover.
   enablePopovers: false
   locale: en-US
