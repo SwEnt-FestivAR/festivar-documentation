@@ -1,7 +1,7 @@
 {
   "name": "festivar-code-explanation",
   "private": true,
-  "description": "Publishes the FestivAR Obsidian vault as a website with Quartz.",
+  "description": "Builds the FestivAR code explanation site (guides and the Obsidian notes) with Quartz.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test \"scripts/content/test/*.test.mjs\"",
-    "build": "bash scripts/build.sh",
-    "serve": "bash scripts/build.sh --serve"
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/build.mjs --serve"
   }
 }
