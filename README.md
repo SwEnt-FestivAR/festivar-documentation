@@ -1,14 +1,23 @@
-# FestivAR notes site
+# FestivAR code explanation
 
-Publishes the FestivAR Obsidian vault
-([`festivar-obsidian/`](https://github.com/SwEnt-FestivAR/FestivAR/tree/main/festivar-obsidian))
-as a website, with [Quartz](https://quartz.jzhao.xyz/) and GitHub Pages:
+A website that explains how the FestivAR app is built, made with
+[Quartz](https://quartz.jzhao.xyz/) and published on GitHub Pages:
 **https://swent-festivar.github.io/code-explanation/**
 
-The site has working `[[wikilinks]]`, backlinks, a graph view, full-text search,
-light and dark mode, and a homepage with one card per feature area.
+It has two parts, both reached from cards on the landing page:
 
-This repository holds no notes. Every build clones the vault fresh from FestivAR.
+- **How it works** (`/guides/`): hand-written guides on the main ideas of the app (roles,
+  voice notes, navigation, the data model, ...), with diagrams of what contains what and
+  how things move. They live in this repository, in [`content/guides/`](content/guides/),
+  and only change when someone edits them.
+- **Feature notes** (`/notes/`): the FestivAR Obsidian vault
+  ([`festivar-obsidian/`](https://github.com/SwEnt-FestivAR/FestivAR/tree/main/festivar-obsidian)),
+  one note per screen, model and component. This repository holds none of them: every build
+  clones the vault fresh from FestivAR, read-only.
+
+The site has working `[[wikilinks]]`, backlinks, a graph view, full-text search, and a
+top bar with the site name, search and a light/dark switch that changes theme in a circle
+growing from the button.
 
 ## How it updates
 
@@ -55,27 +64,37 @@ jobs:
 | --- | --- |
 | `site.env` | Pinned inputs: Quartz commit, vault repository, branch and folder |
 | `quartz.config.yaml` | Site configuration, as changes over Quartz's defaults |
+| `content/index.md` | The landing page |
+| `content/guides/` | The "How it works" guides and their index |
 | `quartz/static/` | `logo.svg` (site title) and `icon.png` (favicon) |
-| `quartz/styles/custom.scss` | Entry of the site styles; one partial per concern in `site/` |
+| `quartz/styles/custom.scss` | Entry of the site styles; one partial per concern in `site/` (header, logo, cards, diagrams, landing) |
+| `plugins/theme-transition/` | Local Quartz plugin: the circular light/dark transition |
 | `scripts/build.sh` | Builds the site; runs the steps below in order |
 | `scripts/steps/` | `fetch-quartz.sh`, `fetch-vault.sh`, `apply-overlay.sh` |
 | `scripts/lib/common.sh` | Shared shell helpers, loads `site.env` |
-| `scripts/content/prepare.mjs` | Fixes the notes and generates the homepage |
-| `scripts/content/lib/` | One module per job: frontmatter repair, sanitizing, vault index, slugs, cards, homepage |
+| `scripts/content/prepare.mjs` | Assembles the content folder; runs `scripts/content/steps/` in order |
+| `scripts/content/steps/` | One file per step: assemble, dates, fix notes, notes home, site pages |
+| `scripts/content/lib/` | One module per job: frontmatter, sanitizing, site index, slugs, cards, git dates, `diagrams/` |
 | `scripts/content/test/` | Tests of those modules (`node:test`, no dependencies) |
 
 ### What the build does
 
 1. **Quartz**: checks out Quartz at the commit pinned in `site.env` and installs it with
    `npm ci` (exact versions from Quartz's lockfile).
-2. **Vault**: clones FestivAR's `main` branch, only the vault folder, with its history
-   (Quartz dates each note from git).
-3. **Content**, in the throwaway clone:
-   - merges duplicated frontmatter keys, which Obsidian accepts but Quartz rejects;
-   - neutralizes active HTML in notes (see Security);
-   - turns `Home.md` into the homepage `index.md`: every list of `- [[Note]]: summary`
-     lines becomes a grid of cards, and areas `Home.md` does not link are added under
-     "More areas".
+2. **Vault**: clones FestivAR's `main` branch, only the vault folder, with its history.
+   Nothing is ever written back to FestivAR.
+3. **Content**, assembled in `.build/content`:
+   - copies `content/` to the root and the vault to `notes/`;
+   - writes each page's `created` and `modified` dates from `git log` of the repository
+     it comes from;
+   - in the notes: merges duplicated frontmatter keys (Obsidian accepts them, Quartz does
+     not), neutralizes active HTML (see Security), and drops a first heading that repeats
+     the title;
+   - turns the vault's `Home.md` into `notes/index.md`: every list of
+     `- [[Note]]: summary` lines becomes a grid of cards, and areas `Home.md` does not link
+     are added under "More areas";
+   - in the site's own pages: draws the diagrams, and turns link lists into cards on pages
+     that ask for it (see below).
 4. **Overlay**: copies `quartz.config.yaml`, `quartz/static/` and `quartz/styles/` over Quartz.
 5. **Build**: `quartz build` into `.build/public`, which the workflow deploys.
 
@@ -94,8 +113,8 @@ Everything fetched or generated goes to `.build/`, which git ignores.
 ## Security
 
 - **Pinned inputs**: Quartz is pinned to a commit, not a tag. Its dependencies come from its
-  lockfile (`npm ci`). Every GitHub Action is pinned to a commit SHA. No extra Quartz
-  plugin is installed, only the defaults that ship with Quartz.
+  lockfile (`npm ci`). Every GitHub Action is pinned to a commit SHA. The only plugin
+  besides Quartz's defaults is `plugins/theme-transition`, which lives in this repository.
 - **Least privilege**: the workflow has no permissions by default. The build job can only
   read this repository, and only the deploy job can publish to Pages. No secret is used.
 - **Raw HTML**: Quartz renders HTML written in notes as is. The content step escapes
@@ -108,9 +127,43 @@ Everything fetched or generated goes to `.build/`, which git ignores.
   then build and check locally. Quartz's slug rules are mirrored in
   `scripts/content/lib/slug.mjs`; check they did not change.
 
+## Writing a guide
+
+Add a Markdown file to `content/guides/` and link it from `content/guides/index.md`.
+Link vault notes by name, as in Obsidian: `[[Voice notes and audio]]`. A page name must not
+be the name of a vault note; the build stops if it is.
+
+**Cards.** On a page with `cards: true` in its frontmatter (`cards: hub` for the large
+landing cards), each list of `- [[Page]]: summary` lines becomes a grid of cards. A card
+shows the page's title and summary (its `description`, else its first paragraph); the
+text after the colon replaces the summary, and `[[Page|Label]]` the title. A card for a
+folder counts its pages; `noun: guide` in the folder's index names what is counted.
+
+**Diagrams** are drawn at build time into plain HTML, with no script and no external
+service. A `nest` block shows what contains what, one item per line, children indented:
+
+````text
+```nest
+Event {Firestore: events} :: one per festival
+  Task
+    Voice note :: at most one per task
+  Chat
+```
+````
+
+`{...}` is a small badge and `:: ...` a note under the label. A `flow` block shows steps,
+one chain per line; `-[label]->` labels an arrow:
+
+````text
+```flow
+Idle -> Recording -[release]-> Sending :: nothing is uploaded before
+```
+````
+
 ## Changing the site
 
 - Colors and fonts: `theme` in `quartz.config.yaml` (`secondary` is the violet accent).
 - Logo: replace `quartz/static/logo.svg`, then regenerate `icon.png` from it.
-- Homepage text: edit `Home.md` in the vault. Card styles: `quartz/styles/site/_cards.scss`.
+- Landing page: `content/index.md`. Notes home text: `Home.md` in the vault.
+- Styles: `quartz/styles/site/`, one partial per part of the page.
 - Plugins and layout: see Quartz's [configuration](https://quartz.jzhao.xyz/configuration) docs.
