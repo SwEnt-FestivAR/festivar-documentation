@@ -1,6 +1,6 @@
 ---
 title: Dependencies
-description: "Every library and build tool of the FestivAR app, by category, with what it is used for."
+description: "Every library, online service and build tool of the FestivAR app, by category, with what it is used for."
 tags: [reference]
 ---
 Every library the app declares, from `gradle/libs.versions.toml` and `app/build.gradle.kts`,
@@ -56,6 +56,19 @@ grouped by what it is used for. Versions are the ones on `main`.
 | --- | --- | --- |
 | ARCore | 1.57.0 | Google's AR: tracking the phone, finding the ground, anchors (see [[How AR works]]). |
 | SceneView AR (`arsceneview`) | 4.70.0 | Draws the camera, the planes and 3D objects over ARCore in Compose. |
+
+## Services the app talks to
+
+Not libraries but online services, reached through the libraries above. They are not in
+the Gradle files, but the app does not work without them.
+
+| Service | Reached with | Used for |
+| --- | --- | --- |
+| Firebase (the project of `google-services.json`) | the Firebase libraries | Accounts, the Firestore database and file storage. |
+| Nominatim (OpenStreetMap) | OkHttp | Finding a place by name for the location field. Free, no key, at most one request per second (see [[How maps work]]). |
+| Google Maps Platform | Maps Compose, Play services Maps | Drawing the map tiles. Needs the Maps key of the build's secrets. |
+| Google sign-in | Credential Manager, Google ID | "Continue with Google". |
+| Google Play Services for AR | ARCore | Installed on the phone, required for AR; the app offers to install it (see [[How AR works]]). |
 
 ## Tests
 

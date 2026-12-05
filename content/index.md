@@ -7,4 +7,4 @@ detailed notes on every feature, kept in sync with the code, and the libraries i
 
 - [[guides/index|How it works]]: guides with diagrams that explain the main ideas of the app (roles, voice notes, navigation, the data model) without going screen by screen.
 - [[notes/index|Feature notes]]: one note per screen, model and component of the app, written from the code on `main` and updated every hour.
-- [[dependencies|Dependencies]]: every library of the app, by category (Firebase, Compose, maps, AR, tests, build tools), with what it is used for.
+- [[dependencies|Dependencies]]: every library and online service of the app, by category (Firebase, Compose, maps, Nominatim, AR, tests, build tools), with what it is used for.
