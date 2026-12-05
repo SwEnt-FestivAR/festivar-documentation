@@ -1,0 +1,15 @@
+{
+  "name": "festivar-obsidian-notes",
+  "private": true,
+  "description": "Publishes the FestivAR Obsidian vault as a website with Quartz.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.22"
+  },
+  "scripts": {
+    "test": "node --test \"scripts/content/test/*.test.mjs\"",
+    "build": "bash scripts/build.sh",
+    "serve": "bash scripts/build.sh --serve"
+  }
+}

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Builds the site into .build/public. Used both locally and by the GitHub Actions workflow.
+#
+#   scripts/build.sh           build once
+#   scripts/build.sh --serve   build, then serve on http://localhost:8080 and rebuild on change
+#
+# Steps (each one is its own script in scripts/steps/):
+#   1. fetch-quartz   pinned Quartz checkout + npm ci
+#   2. fetch-vault    fresh clone of the FestivAR vault
+#   3. prepare        sanitize the notes and generate the homepage (scripts/content/)
+#   4. apply-overlay  copy config, logo and styles into Quartz
+#   5. quartz build
+set -euo pipefail
+source "$(dirname "$0")/lib/common.sh"
+
+STEPS="$ROOT/scripts/steps"
+QUARTZ_DIR="$BUILD_DIR/quartz"
+CONTENT_DIR="$BUILD_DIR/vault/$VAULT_DIR"
+OUTPUT_DIR="$BUILD_DIR/public"
+
+bash "$STEPS/fetch-quartz.sh"
+bash "$STEPS/fetch-vault.sh"
+
+log "Preparing content"
+node "$ROOT/scripts/content/prepare.mjs" "$CONTENT_DIR"
+
+bash "$STEPS/apply-overlay.sh"
+
+log "Building site into $OUTPUT_DIR"
+rm -rf "$OUTPUT_DIR"
+cd "$QUARTZ_DIR"
+npx quartz build --directory "$CONTENT_DIR" --output "$OUTPUT_DIR" "$@"
