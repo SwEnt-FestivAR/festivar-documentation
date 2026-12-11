@@ -61,6 +61,12 @@ previews.
 Catch `CancellationException` apart and rethrow it, as everywhere with coroutines. If the
 old file cannot be deleted, the new image stays: the change already worked.
 
+**Offline.** An upload is never kept for later: it needs the connection. Firebase would
+retry it for 10 minutes; `StorageRetries` cuts that to 30 seconds, so the screen shows
+its error and a retry quickly. The profile picture cannot be changed offline at all, and a
+cancelled upload (the user leaves the screen) cancels the Firebase upload too, so no file
+lands without its URL kept (see [[How offline mode works]]).
+
 ## Read more
 
 - [[Event form and image handling]], [[Chat image attachments]], [[Profile screen]]
