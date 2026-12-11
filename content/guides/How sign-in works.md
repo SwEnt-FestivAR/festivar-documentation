@@ -58,8 +58,17 @@ Everything goes through `AuthRepository`, reached as `dataRepository.authReposit
 | `forgotPassword(email)` | sends the reset email |
 | `signOut()` | signs out |
 
-Each returns a `Result`: check `isSuccess` or use `onFailure` rather than catching. The
-profile in `users` is created by the repository itself (`AuthRepositoryFirebase`), so a
+Each returns a `Result`: check `isSuccess` or use `onFailure` rather than catching. A
+failure holds an `AuthException` that says why, so the screen can show the right message:
+
+| Exception | When |
+| --- | --- |
+| `InvalidCredentialsException` | wrong email or password, or no such account |
+| `WeakPasswordException` | the password is too weak (sign-up) |
+| `EmailAlreadyUsedException` | an account already uses this email (sign-up) |
+| `NoNetworkException` | the phone is offline; the buttons are greyed out offline anyway |
+
+The profile in `users` is created by the repository itself (`AuthRepositoryFirebase`), so a
 screen never calls `usersRepository.addUser` after a sign-in.
 
 **Who is signed in.** `authRepository.currentUser` is the account now, or `null`;
