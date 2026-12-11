@@ -15,8 +15,10 @@ DataRepository :: one for the whole app
   Users {users}
   Chats :: with their messages {chats}
   Images :: chat images, profile pictures, event images {Storage}
+  Audio files :: voice notes of tasks and voice messages of chats {Storage}
+  Site areas and placed objects :: the layout of the site, drawn in AR {mapContents}
+  Waiting changes :: the changes made offline, until they are sent
 Outside it
-  Voice note audio :: given to the task details screen only {Storage}
   Place search :: looks up addresses by name {Nominatim}
 ```
 
@@ -41,8 +43,10 @@ Operations written this way
   create or delete an event :: the event, its chats, its tasks, its members' profiles
   join an event, kick a member
   create or delete a task :: the task, its event, the profiles of the people on it
-  take a task, give it back
-  create a chat
+  take a task, give it back, mark it done
+  change a member's role
+  create or delete a chat
+  delete an area of the site :: with every object placed in it
 ```
 
 The undo is not a database transaction: if someone else changed the same data between
@@ -51,8 +55,10 @@ reports that the data may be inconsistent.
 
 ## Reading
 
-Everything is read with one-shot requests; nothing listens for live updates. Screens read
-again when they come back to the front, and the chat conversation polls every 3 seconds.
+Most data is read with one-shot requests: screens read again when they come back to the
+front, and the chat conversation polls every 3 seconds. The layout of the site (areas and
+placed objects) is the exception: the AR view listens to it live. What was read is also
+kept on the disk, so it can be read again offline (see [[How offline mode works]]).
 
 ## In the code
 
@@ -60,22 +66,26 @@ again when they come back to the front, and the chat conversation polls every 3 
 and passes it down: `FestivAR` → each NavGraph → each view model. A view model receives a
 `DataRepository` in its constructor and never builds one. Each repository is a property of
 it: `authRepository`, `eventsRepository`, `tasksRepository`, `usersRepository`,
-`chatRepository` (nullable), `imageStorage`.
+`chatRepository` (nullable), `imageStorage`, `audioRepository`,
+`placedObjectsRepository` and `siteAreasRepository` (both nullable), `pendingChanges`.
 
 **Choosing the call.** Use the `DataRepository` operation when the change touches several
-objects (`createEvent`, `deleteEvent`, `joinEvent`, `quitEvent`, `kickMember`, `addTask`,
-`deleteTask`, `joinTask`, `quitTask`, `createChat`, `deleteChat`). Use the repository
+objects (`createEvent`, `deleteEvent`, `joinEvent`, `quitEvent`, `kickMember`, `changeRole`,
+`addTask`, `deleteTask`, `joinTask`, `quitTask`, `markTaskDone`, `createChat`,
+`deleteChat`, `deleteMessage`, `addArea`, `renameArea`, `deleteArea`). Use the repository
 directly to read, or to change one object alone (`eventsRepository.editEvent`).
 
 **Writing a new operation** that touches several objects: add it to `DataRepository` in the
 same two phases. First read and build every new version (the model's rules throw here),
 then write them one by one, pushing an undo for each write onto `undoProcess`; on failure,
-run the undos and rethrow. The existing operations are the template.
+run the undos and rethrow. The existing operations are the template. Decide too what it
+does offline: keep it for later, or refuse it (see [[How offline mode works]]).
 
 **Ids.** New objects get their id from their repository first: `getNewUid()`.
 
 **Errors.** Calls are `suspend` and throw on failure. A
-`DataInconsistencyException` means an undo failed too: the data may be half written.
+`DataInconsistencyException` means an undo failed too: the data may be half written. A
+`NotCachedException` means the app is offline and the data was never loaded.
 
 **Tests.** `DataRepositoryLocal` and the `*RepositoryLocal` classes keep everything in
 memory: pass them instead of the Firebase ones.

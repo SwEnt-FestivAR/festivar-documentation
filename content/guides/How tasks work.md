@@ -74,12 +74,18 @@ together and undoes them if a write fails:
 | create a task | `dataRepository.addTask(task)`, with `taskId = tasksRepository.getNewUid()` |
 | delete it | `dataRepository.deleteTask(taskId)` |
 | take it, give it back | `dataRepository.joinTask(taskId, uid)`, `quitTask(taskId, uid)` |
-| change its fields, mark it done | `tasksRepository.editTask(taskId, newTask)` |
+| mark it done | `dataRepository.markTaskDone(taskId, uid)` |
+| change its fields | `tasksRepository.editTask(taskId, newTask)` |
 | read | `tasksRepository.getTask(taskId)`, `getAllTasks(eventId)` |
 
 **Before calling.** Check the role with `event.canEditTask`, `canDeleteTask`,
 `canMarkTaskDone` or `canAct(uid, Permission.CAN_TAKE_TASK)` (see [[How roles work]]): the
 repositories do not.
+
+**Offline.** Creating, taking, giving back and marking done are kept on the phone and done
+again on the latest data on reconnect; a take of a task that became full is refused then.
+An edit never writes the people on the task, so it does not undo someone's take. See
+[[How offline mode works]].
 
 ## Read more
 
