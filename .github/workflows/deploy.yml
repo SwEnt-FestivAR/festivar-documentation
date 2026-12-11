@@ -1,4 +1,4 @@
-# Builds the FestivAR notes site and publishes it on GitHub Pages.
+# Builds the FestivAR documentation site and publishes it on GitHub Pages.
 #
 # The vault lives in another repository (see site.env), which cannot notify this one
 # without a token. So the site is rebuilt:
