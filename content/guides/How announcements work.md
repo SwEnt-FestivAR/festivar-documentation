@@ -47,8 +47,10 @@ announcement at a time:
 | delete | `eventsRepository.deleteAnnouncement(eventId, announcementId)` |
 
 **Editing.** `Announcement` is immutable: `editTitle(title, at)`, `editContent`,
-`editPriority`, `editLinks`, `addLink`, `removeLink` each return a new one with
-`updatedAt = at`. Pass the current time (`ZonedDateTime.now()`) as `at`.
+`editPriority` each return a new one with `updatedAt = at`. Pass the current time
+(`ZonedDateTime.now()`) as `at`. The links are set with `copy(links = ...)`; blank or
+duplicate links are refused. A title holds at most 80 characters
+(`ANNOUNCEMENT_TITLE_MAX_LENGTH`), a content 500 (`ANNOUNCEMENT_CONTENT_MAX_LENGTH`).
 
 **Before calling.** Check `event.canAct(uid, Permission.CAN_CREATE_ANNOUNCEMENT)` to
 publish, `event.canEditAnnouncement(uid, a)` or `canDeleteAnnouncement` for the others.

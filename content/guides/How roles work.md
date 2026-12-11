@@ -15,8 +15,8 @@ Read the boxes from the inside out.
 Owner :: one per event, cannot be removed; adds delete the event and transfer ownership
   Admin :: adds kick members
     Staff manager :: adds edit the event, manage roles, create chats, edit or delete any announcement
-      Team lead :: adds create, edit, delete and assign tasks; create announcements and edit or delete their own
-        Staff :: adds see and take tasks, mark their tasks done, see the members and the chats
+      Team lead :: adds create, edit and delete tasks; create announcements and edit or delete their own
+        Staff :: adds see and take tasks, mark their tasks done, see the members, the chats and the AR view
           Visitor :: everyone who joins starts here; can see the announcements
 ```
 
@@ -28,8 +28,8 @@ Seeing the event itself is not a permission: every member can.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
 | See announcements | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | See and take tasks, mark own tasks done | | ✓ | ✓ | ✓ | ✓ | ✓ |
-| See members and chats | | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Create, edit, delete, assign tasks | | | ✓ | ✓ | ✓ | ✓ |
+| See members, chats and the AR view | | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Create, edit, delete tasks | | | ✓ | ✓ | ✓ | ✓ |
 | Create announcements, edit or delete own | | | ✓ | ✓ | ✓ | ✓ |
 | Edit or delete any announcement | | | | ✓ | ✓ | ✓ |
 | Edit the event, manage roles, create chats | | | | ✓ | ✓ | ✓ |
@@ -38,8 +38,8 @@ Seeing the event itself is not a permission: every member can.
 
 Some permissions exist twice, with and without **own**: "edit own announcement" only
 covers announcements the member wrote, "edit announcement" covers all of them. The same
-goes for tasks. Pinning an announcement counts as editing it, closing the event as
-editing the event.
+goes for tasks. Pinning an announcement counts as editing it, and changing the layout of
+the site in AR as editing the event.
 
 ## Who can change whose role
 
@@ -57,8 +57,9 @@ Owner -[can also give or take]-> Admin :: and kick anyone except themselves
 ```
 
 Nobody can change their own role, change the owner's role, give the owner role, kick
-themselves or kick the owner. Assigning a task to someone follows the same idea: you need
-"assign tasks" and must dominate the assignee.
+themselves or kick the owner. Tasks are not assigned by someone else: each member takes a
+task for themselves. A member moved to a role that cannot see and take tasks (Visitor) is
+taken off the tasks they were on.
 
 ## Owner
 
@@ -73,7 +74,7 @@ Roles in the code
   Role :: the six roles, each with its set of permissions
     dominates, canManageTo, canKick :: the rules above
   Event :: stores one role per member, by user id
-    canAct, setRole, kickMember :: ask or change, refusing what the rules forbid
+    canAct, canSetRole, canKick :: ask, refusing what the rules forbid
   Screens :: check the role before showing a button and again before saving
 ```
 
@@ -89,7 +90,6 @@ read and write every document; only the storage of voice notes looks at the role
 | --- | --- |
 | do something their role allows | `event.canAct(uid, Permission.CAN_CREATE_TASK)` |
 | edit, delete or mark a task done | `event.canEditTask(uid, task)`, `canDeleteTask`, `canMarkTaskDone` |
-| give a task to someone | `event.canAssignTask(actorId, assigneeId)` |
 | edit or delete an announcement | `event.canEditAnnouncement(uid, a)`, `canDeleteAnnouncement` |
 | change a role, or kick | `event.canSetRole(actorId, userId, newRole)`, `canKick(actorId, userId)` |
 
@@ -97,12 +97,13 @@ The task and announcement checks handle "own" permissions for you: a member may 
 their own task with `CAN_EDIT_OWN_TASK`, anyone's with `CAN_EDIT_TASK`. They live in
 `model/event/EventPermissionHandler.kt`.
 
-**Changing roles.** `event.setRole(actorId, userId, newRole)`, `kickMember` and
-`transferOwnership` return a new `Event` and throw `IllegalArgumentException` when the
-rules above forbid it, so a forgotten check cannot write a wrong role. Save the returned
-event with `eventsRepository.editEvent(eventId, event)`. To kick, use
-`dataRepository.kickMember(eventId, actorId, userId)`, which also updates the kicked
-member's profile.
+**Changing roles.** Use `dataRepository.changeRole(eventId, actorId, userId, newRole)` and
+`dataRepository.kickMember(eventId, actorId, userId)`. They check the rules above again
+(`IllegalArgumentException`, nothing written), update the member's profile and tasks, and
+work offline too: the change is kept and done again on reconnect (see
+[[How offline mode works]]). Underneath, `event.setRole` and `event.transferOwnership`
+return a new `Event` and throw when the rules forbid it, so a forgotten check cannot write
+a wrong role. `Role.canHoldTasks` says whether a role stays on its tasks.
 
 **What the model does not check.** `Task` and `Announcement` know nothing of roles:
 `task.attachVoiceNote` or `announcement.editTitle` work for anyone. Call the check in the
