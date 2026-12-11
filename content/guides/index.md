@@ -28,4 +28,5 @@ you work on it. They do not go screen by screen; for that, follow the links to t
 ## Under the hood
 
 - [[How data is saved]]
+- [[How offline mode works]]
 - [[How images work]]
