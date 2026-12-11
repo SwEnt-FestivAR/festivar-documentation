@@ -31,7 +31,10 @@ Chat {chats} :: a conversation of one event
   members :: empty for the general chat, which means everyone
   messages :: saved inside the chat, oldest first
     text :: with an optional image
-    voice :: a voice note (no screen sends one yet)
+    voice :: a voice message, its audio file in storage
+Site layout {mapContents} :: one per event, drawn in AR
+  areas :: parts of the site, such as a hall
+  placed objects :: a stage, a tent... with a size and a direction
 ```
 
 ## Links between the objects
@@ -71,7 +74,7 @@ its maximum, and so on). Breaking a rule throws before anything is saved.
 ## In the code
 
 Each object of the diagram is a Kotlin data class in `model/`, immutable: `Event`,
-`Task`, `User`, `Chat`, `Announcement`, `VoiceNote`. A change is a call that returns a new
+`Task`, `User`, `Chat`, `Announcement`, `VoiceNote`, `PlacedObject`, `SiteArea`. A change is a call that returns a new
 version (`event.addMember(user)`, `task.complete()`), which checks its rules and throws if
 one is broken; the new version is then saved. The "contains" of the diagram is a field
 holding the objects (`event.tasks`, `event.announcements`) and a "points to" is a field
@@ -81,4 +84,4 @@ holding ids (`event.chatIds`, the joined events of a user). How each one is save
 ## Read more
 
 - [[Events model]], [[Tasks model]], [[Chat model]], [[Announcements model]], [[Users model]]
-- [[Voice notes and audio model]], [[Data repository]]
+- [[Voice notes and audio model]], [[Map and AR model]], [[Data repository]]

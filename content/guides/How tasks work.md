@@ -46,10 +46,11 @@ and not by them), **Yours** (they are on it) or **Done**.
 
 ```flow
 Staff -[see and take]-> Task
-Team lead -[create, edit, delete, assign]-> Task :: and record its voice note
+Team lead -[create, edit, delete, pin on the map]-> Task :: and record its voice note
 ```
 
-Visitors do not see tasks at all. The exact rules are in [[How roles work]].
+Visitors do not see tasks at all, and a member moved down to Visitor is taken off their
+tasks. The exact rules are in [[How roles work]].
 
 ## Two lists of tasks
 
