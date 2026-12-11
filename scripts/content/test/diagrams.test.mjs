@@ -19,6 +19,19 @@ test("parseItem splits label, badge and note", () => {
   assert.deepEqual(parseItem("Voice note"), { label: "Voice note", badge: undefined, note: undefined });
 });
 
+test("parseItem also takes a badge that ends the line, after the note", () => {
+  assert.deepEqual(parseItem("Chats :: with their messages {chats}"), {
+    label: "Chats",
+    badge: "chats",
+    note: "with their messages",
+  });
+  assert.deepEqual(parseItem("Task {tasks} :: kept {here} :: done"), {
+    label: "Task",
+    badge: "tasks",
+    note: "kept {here} :: done",
+  });
+});
+
 test("parseTree nests lines by indentation", () => {
   const [event, other] = parseTree("Event\n  Task\n    Voice note\n  Chat\nOther\n");
   assert.equal(event.label, "Event");

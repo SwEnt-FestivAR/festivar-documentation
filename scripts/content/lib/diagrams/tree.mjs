@@ -5,7 +5,8 @@
 //
 // Each line is a node; indenting it (by any number of spaces, consistently) makes it a
 // child of the closest less-indented line above. `:: note` adds a short explanation and
-// `{badge}` a small tag, such as where the thing is stored. Blank lines are ignored.
+// `{badge}` a small tag, such as where the thing is stored. The badge may also end the
+// line, after the note (`Label :: note {badge}`). Blank lines are ignored.
 
 /**
  * @typedef {object} TreeNode
@@ -22,10 +23,22 @@
  */
 export function parseItem(text) {
   const [head, ...rest] = text.split(" :: ");
-  const note = rest.join(" :: ").trim() || undefined;
-  const badgeMatch = /\s*\{([^}]+)\}\s*$/.exec(head);
-  const label = (badgeMatch ? head.slice(0, badgeMatch.index) : head).trim();
-  return { label, badge: badgeMatch?.[1].trim(), note };
+  const { text: label, badge: headBadge } = takeBadge(head);
+  const { text: note, badge: noteBadge } = takeBadge(rest.join(" :: "));
+  return { label, badge: headBadge ?? noteBadge, note: note || undefined };
+}
+
+/**
+ * Takes a `{badge}` off the end of [text].
+ * @param {string} text
+ * @returns {{ text: string, badge: string | undefined }}
+ */
+function takeBadge(text) {
+  const match = /\s*\{([^}]+)\}\s*$/.exec(text);
+  return {
+    text: (match ? text.slice(0, match.index) : text).trim(),
+    badge: match?.[1].trim(),
+  };
 }
 
 /**
