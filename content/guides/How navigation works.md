@@ -70,10 +70,10 @@ the login. What a signed-in person may *do* in an event is decided by their role
 
 ## The bottom bar
 
-The bar is drawn once, by the root, around the NavHost, not by each screen. It has three
-tabs: Events, My tasks and Profile. The selected tab is never stored: `bottomBarStateFor`
-works it out from the current route each time, and returns nothing on screens without a
-bar (forms, sign-in, chats, announcements, AR). Task details is shown under My tasks when
+The bar is drawn once, by the root, around the NavHost, not by each screen. It has four
+tabs: Events, My tasks, My chats and Profile. The selected tab is never stored:
+`bottomBarStateFor` works it out from the current route each time, and returns nothing on
+screens without a bar (forms, sign-in, a chat, announcements, maps, AR). Task details is shown under My tasks when
 its route says `from=MY_TASKS`, else under Events. Tab taps go through
 `BottomBarNavigator`, which also brings a tab back to its first screen when it is tapped
 again.

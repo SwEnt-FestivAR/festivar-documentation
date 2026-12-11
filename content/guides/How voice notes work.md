@@ -23,11 +23,13 @@ Storage {files}
   audio/voice-note
     one folder per task
       the audio file (.m4a) :: AAC, 44.1 kHz, smaller than 20 MiB
+  audio/chat
+    one folder per chat :: the voice messages
 ```
 
 There is no "voice note" table of its own: the note is saved with its task, by the task's
-own repository. The chat model can hold a voice message too, but no chat screen records
-or plays one yet.
+own repository. A chat sends voice messages with the same pieces: a `VoiceNote` inside a
+message, its file under `audio/chat` (see [[How chats work]]).
 
 ## Recording and sending
 
@@ -97,7 +99,7 @@ Most of the voice note code is the task details view model following that list.
 | Interface | What it does | Its state |
 | --- | --- | --- |
 | `VoiceRecorder` | `start`, `pause`, `resume`, `stop` (gives an `Audio`), `cancel` | `RecorderState`: Idle, Recording (elapsed time, paused or not), Failed |
-| `AudioRepository` | `upload(audio, taskId)` gives the URL, `delete(url)` | none: both are `suspend` and throw `IOException` |
+| `AudioRepository` | `upload(audio, taskId, subFolder)` gives the URL, `delete(url)` | none: both are `suspend` and throw `IOException` |
 | `VoicePlayer` | `play(url)`, `pause`, `resume`, `stop`, `seekTo`, `release` | `PlayerState`: Idle, Playing, Paused, Failed, plus a `position` |
 
 The screen only shows these states; it never asks the recorder or the player directly.
@@ -119,10 +121,13 @@ and throws if the task already has a note. A `VoiceNote` refuses a blank id or U
 duration that is not positive, and waveform bars outside 0–1. The model does **not** check
 permissions: the caller must check that the user may edit the task.
 
-**All the services or none.** The task details view model gets a `VoiceNoteServices`
-(recorder, storage, player) from the root of the app, through `taskGraph`. Without one
-(`taskGraph`'s default) the section is read-only: nothing can be recorded, deleted or
-played. To test voice notes, pass fakes of the three interfaces.
+**All the services or none.** The task details and chat view models get a
+`VoiceNoteServices` (recorder, storage, player) from the root of the app, through
+`taskGraph` and `chatGraph`. Without one (their default) nothing can be recorded, deleted
+or played. To test voice notes, pass fakes of the three interfaces. `upload` puts the file
+under `audio/<subFolder>/<id>/`: `voice-note` (the default) for a task, `chat` for a chat.
+`AudioRepositoryProvider.repository` gives the shared storage to code outside a screen,
+such as `DataRepository`, which deletes the files of deleted tasks and chats.
 
 **Release the player.** `VoicePlayer.release()` must be called when the screen is closed;
 the player cannot be used after that. The view model does it in `onCleared`, through the
