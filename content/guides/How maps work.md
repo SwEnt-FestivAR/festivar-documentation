@@ -42,7 +42,8 @@ Task details -> Map card :: the task pin -[tap]-> Task map :: full screen
 ```
 
 The task pins are shown only to members who may see the tasks. Pins that would overlap
-at the current zoom are drawn as one.
+at the current zoom are drawn as one. On the event map, tapping a task pin opens a sheet that
+lists its tasks, each with its start time, who is on it and an "Open" button.
 
 ## The layout of the site
 
@@ -51,8 +52,8 @@ Besides the map, an event can hold the **layout** of its site: the objects place
 seen in AR (see [[How AR works]]); the Google map does not draw them.
 
 ```nest
-mapContents {mapContents}
-  one document per event
+mapContents/eventId {mapContents}
+  two collections, one document per item
     objects :: PlacedObject
       name :: at most 40 characters
       kind :: stage, tent, table, bar, barrier, other

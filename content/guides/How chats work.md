@@ -20,7 +20,7 @@ Event
         Message
           author, sent at
           content
-            text :: with an optional image
+            text :: up to 1000 characters, with an optional image
             voice :: a voice message, recorded in the conversation
 ```
 
@@ -40,6 +40,10 @@ member of under "Your chats". The **My chats** tab of the bottom bar lists every
 the user that has a chat they can see, the most recent message first. The chat details
 screen shows the members; from its menu a staff manager edits the name and members of a
 crew chat, or deletes it with its messages. The general chat cannot be edited or deleted.
+Leaving the form with unsaved changes asks for a confirmation first.
+
+In a conversation, holding one of your own messages offers to delete it, which needs the
+connection. Tapping an image opens it full screen.
 
 ## Sending and receiving
 

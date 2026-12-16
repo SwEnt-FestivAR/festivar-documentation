@@ -41,7 +41,7 @@ A write fails -> Undo the writes already made, newest first -> Report the error
 ```nest
 Operations written this way
   create or delete an event :: the event, its chats, its tasks, its members' profiles
-  join an event, kick a member
+  join an event, leave it, kick a member
   create or delete a task :: the task, its event, the profiles of the people on it
   take a task, give it back, mark it done
   change a member's role
@@ -80,6 +80,12 @@ same two phases. First read and build every new version (the model's rules throw
 then write them one by one, pushing an undo for each write onto `undoProcess`; on failure,
 run the undos and rethrow. The existing operations are the template. Decide too what it
 does offline: keep it for later, or refuse it (see [[How offline mode works]]).
+
+**The order of the writes matters**, because the database rules judge each write on what is
+stored at that moment. Deleting an event removes its tasks, chats, objects and areas first
+and the event last: without the event, the rules could no longer read the role of the member.
+A new task is stored before the event lists it, for the same reason. Run `FirestoreRulesTest`
+on a new operation (see [[How the security rules work]]).
 
 **Ids.** New objects get their id from their repository first: `getNewUid()`.
 

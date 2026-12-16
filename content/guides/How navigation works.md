@@ -42,14 +42,19 @@ Screens stay easy to test and to preview, since they need no navigation at all.
 3. Wrap the screen in `RequireSignedIn`, unless it is one of the sign-in screens.
 4. Create a Navigator for every way the screen can leave, and pass its lambdas to the screen.
    A screen whose only way out is "back" can use an inline `{ navController.popBackStack() }`
-   instead; the create and edit forms do that.
+   instead.
 5. If the bottom bar should show on it, add it to `bottomBarStateFor` (see below).
 
 A navigator looks like this:
 
 ```kotlin
-class TaskDetailsNavigator(private val navController: NavHostController) {
-  val onBack: () -> Unit = { navController.popBackStack() }
+class TaskDetailsNavigator(
+    private val navController: NavHostController,
+    private val backStackEntry: NavBackStackEntry,
+) {
+  val onBack: () -> Unit = {
+    if (navController.currentBackStackEntry == backStackEntry) navController.popBackStack()
+  }
   val onTaskDeleted: () -> Unit = { navController.popBackStack() }
   val onEdit: (taskId: String) -> Unit = { taskId ->
     navController.navigate(AppScreens.editTask(taskId)) { launchSingleTop = true }
@@ -57,7 +62,9 @@ class TaskDetailsNavigator(private val navController: NavHostController) {
 }
 ```
 
-`launchSingleTop` keeps a double tap from opening the same screen twice.
+`launchSingleTop` keeps a double tap from opening the same screen twice. The check on
+`backStackEntry` does the same for "back": a second tap, while the screen is already leaving,
+does not also close the screen under it.
 
 ## The sign-in gate
 
@@ -82,4 +89,5 @@ again.
 
 - [[Navigation and app shell]], [[Navigation graph]], [[Bottom bar]], [[App startup]]
 - [[Signed-in gate]]
+- [[How screens work]]
 - [[How sign-in works]]

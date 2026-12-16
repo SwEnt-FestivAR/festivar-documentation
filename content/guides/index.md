@@ -13,11 +13,13 @@ you work on it. They do not go screen by screen; for that, follow the links to t
 
 - [[How the data fits together]]
 - [[How roles work]]
+- [[How screens work]]
 - [[How navigation works]]
 
 ## Features
 
 - [[How sign-in works]]
+- [[How events work]]
 - [[How tasks work]]
 - [[How voice notes work]]
 - [[How chats work]]
@@ -30,3 +32,6 @@ you work on it. They do not go screen by screen; for that, follow the links to t
 - [[How data is saved]]
 - [[How offline mode works]]
 - [[How images work]]
+- [[How the security rules work]]
+- [[How theme and language work]]
+- [[How the app is tested]]

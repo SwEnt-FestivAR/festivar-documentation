@@ -22,6 +22,7 @@ Event {events} :: the centre of the app
   announcements :: saved inside the event itself, at most 100
   tasks :: only their ids; each task is its own document
   chat ids :: only the ids; the first one is the general chat
+  join code :: six characters taken from its id, to join it
   image, dates, location :: what the event is, when and where
 Task {tasks} :: something to do during one event
   assignees :: the members who took it, up to its maximum
@@ -61,15 +62,18 @@ Firebase
     events :: with their announcements and roles inside
     tasks :: with their voice note description inside
     chats :: with their messages inside
+    mapContents :: per event, its areas and its placed objects
   Storage {files}
     image/chat, image/pfp, image/events :: chat images, profile pictures, event images
     audio/voice-note :: one folder per task
+    audio/chat :: one folder per chat
   Authentication {accounts} :: email and password, Google, or anonymous
 ```
 
 Every object is **immutable** in the code: a change builds a new copy that checks its own
 rules again (an event always has exactly one owner, a task never has more assignees than
-its maximum, and so on). Breaking a rule throws before anything is saved.
+its maximum, and so on). Breaking a rule throws before anything is saved. The database checks
+the main rules once more on its side: see [[How the security rules work]].
 
 ## In the code
 

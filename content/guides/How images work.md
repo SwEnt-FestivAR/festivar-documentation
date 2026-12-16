@@ -33,7 +33,11 @@ The photo picker gives a link to a file the app may not keep, so the screen firs
 it to the app's cache. On the edit event form, the old picture is deleted only when the
 form is saved, so leaving without saving keeps it.
 
-Images are shown with Glide, straight from their URL.
+An image is at most 10 MB, checked in the app before the upload and again by the storage
+rules (see [[How the security rules work]]).
+
+Images are shown with Glide, straight from their URL. In a chat, tapping an image opens it
+full screen.
 
 ## In the code
 
@@ -63,7 +67,7 @@ old file cannot be deleted, the new image stays: the change already worked.
 
 **Offline.** An upload is never kept for later: it needs the connection. Firebase would
 retry it for 10 minutes; `StorageRetries` cuts that to 30 seconds, so the screen shows
-its error and a retry quickly. The profile picture cannot be changed offline at all, and a
+its error and a retry quickly. Offline, the buttons that pick or send an image are greyed out. A
 cancelled upload (the user leaves the screen) cancels the Firebase upload too, so no file
 lands without its URL kept (see [[How offline mode works]]).
 

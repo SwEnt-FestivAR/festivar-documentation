@@ -78,9 +78,10 @@ Roles in the code
   Screens :: check the role before showing a button and again before saving
 ```
 
-Roles are checked **in the app**. On `main`, the database rules let any signed-in user
-read and write every document; only the storage of voice notes looks at the role
-(FestivAR issue #949).
+Roles are checked twice: **in the app**, as above, and **by the database**, whose rules in
+`firestore.rules` refuse a write the role does not allow, whatever the app sends. A few
+checks exist only in the app, such as who wrote an announcement. See
+[[How the security rules work]].
 
 ## In the code
 
@@ -110,10 +111,12 @@ a wrong role. `Role.canHoldTasks` says whether a role stays on its tasks.
 view model before the change, as the screens do, and use the same check to hide the button.
 
 **Adding a permission.** Add it to `Permission`, then to the set of the lowest role that
-should have it in `Role.kt`: each role's set includes the sets of the roles below it.
+should have it in `Role.kt`: each role's set includes the sets of the roles below it. Then
+change `firestore.rules` to match: it holds its own copy of the ranks of the roles.
 
 ## Read more
 
 - [[Event roles]]: every permission, rule and function in detail
 - [[Event details]]: the members list, role changes and kicks
+- [[How the security rules work]]
 - [[How the data fits together]]

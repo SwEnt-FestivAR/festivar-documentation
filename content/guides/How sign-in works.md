@@ -11,8 +11,11 @@ gets a **profile** (a `User`) in the database, which is what the rest of the app
 Login -[email and password]-> Signed in
 Login -[Google]-> Signed in
 Login -[continue without an account]-> Signed in as a guest :: an anonymous Firebase account
-Sign up -[email, password of 8+ characters]-> Signed in
+Sign up -[email, password of 8+ characters, typed twice]-> Signed in
 ```
+
+The sign-up button stays disabled until the email looks valid and both passwords match.
+Leaving a sign-up form with something typed in it asks for a confirmation first.
 
 ```nest
 An account

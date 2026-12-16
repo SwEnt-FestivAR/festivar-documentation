@@ -16,7 +16,7 @@ Event {events}
       pinned :: pinned ones come first in the feed
       author
       updated at :: creation or last edit
-      links :: in the model, no screen adds one yet
+      link :: optional, opened from the details; the form sets one
 ```
 
 There is no announcement table: changes go through the event, each one in a transaction
@@ -47,13 +47,19 @@ announcement at a time:
 | delete | `eventsRepository.deleteAnnouncement(eventId, announcementId)` |
 
 **Editing.** `Announcement` is immutable: `editTitle(title, at)`, `editContent`,
-`editPriority` each return a new one with `updatedAt = at`. Pass the current time
-(`ZonedDateTime.now()`) as `at`. The links are set with `copy(links = ...)`; blank or
-duplicate links are refused. A title holds at most 80 characters
+`editPriority`, `editLinks` each return a new one with `updatedAt = at`. Pass the current
+time (`ZonedDateTime.now()`) as `at`; a time before the last edit is refused. `links` is a
+list, but the form has one link field and saves a list of zero or one; blank or duplicate
+links are refused. A title holds at most 80 characters
 (`ANNOUNCEMENT_TITLE_MAX_LENGTH`), a content 500 (`ANNOUNCEMENT_CONTENT_MAX_LENGTH`).
 
 **Before calling.** Check `event.canAct(uid, Permission.CAN_CREATE_ANNOUNCEMENT)` to
-publish, `event.canEditAnnouncement(uid, a)` or `canDeleteAnnouncement` for the others.
+publish, `event.canEditAnnouncement(uid, a)` or `canDeleteAnnouncement` for the others. The
+database rules only check that the member is a team lead or above: the list is one field, so
+they cannot tell whose announcement changed (see [[How the security rules work]]).
+
+**Offline.** Publishing, editing, pinning and deleting need the connection, and their
+buttons are greyed out without it (see [[How offline mode works]]).
 
 ## Read more
 

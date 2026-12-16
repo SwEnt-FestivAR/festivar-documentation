@@ -4,8 +4,8 @@ tags: [guide]
 ---
 The app keeps working when the phone loses the network. What was already loaded can be
 read, most changes are kept on the phone, and they are sent in order as soon as the
-connection comes back. A banner says "You are offline", and the few actions that cannot
-wait are greyed out with the reason under them.
+connection comes back. The actions that cannot wait are greyed out, some with the reason
+under them.
 
 ## What works offline
 
@@ -22,11 +22,15 @@ Offline
   Greyed out :: they need the server at once
     delete anything, leave an event :: so that everyone knows at once
     join an event with a code, sign in, sign up, reset the password
-    publish or pin an announcement
+    publish, edit or pin an announcement
+    create a chat
+    open the AR view
+    anything that sends a file :: an image, a voice note
 ```
 
-A file upload (an image, a voice note) is not kept: it fails after 30 seconds instead of
-the default 10 minutes, and its screen offers to retry.
+A file upload is never kept for later. If the connection drops while a file is being sent,
+the upload fails after 30 seconds instead of the default 10 minutes, so its screen can show
+the error quickly.
 
 ## From the phone to the server
 
@@ -80,7 +84,8 @@ hand.
 **Greying out an action.** Wrap the button in `OnlineOnly(reason = ...)`. It passes
 `enabled` to its content, which must give it to the button, and shows the reason under
 it while offline. The reasons are the `OfflineReason` values: `DELETE`, `LEAVE` and
-`NEEDS_SERVER`. `OfflineBanner()` draws the banner.
+`NEEDS_SERVER`. An `OfflineBanner()` ("You are offline") is ready in the same file, but no
+screen shows it yet.
 
 **Reading.** The repositories read with `getOrThrowIfNotCached()` on a query or a
 document: offline it reads the cache at once, without the 10 seconds Firestore waits
