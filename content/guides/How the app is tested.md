@@ -35,7 +35,8 @@ install on a phone.
 
 ## In the code
 
-**Running them.**
+**Running them.** The instrumented tests need the Firebase CLI, in version 15: version 16 asks
+for Java 25, while the project uses Java 21 (`npm install -g firebase-tools@15`).
 
 | To... | Run |
 | --- | --- |

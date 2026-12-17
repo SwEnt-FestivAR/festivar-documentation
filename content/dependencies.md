@@ -4,7 +4,7 @@ description: "Every library, online service and build tool of the FestivAR app, 
 tags: [reference]
 ---
 Every library the app declares, from `gradle/libs.versions.toml` and `app/build.gradle.kts`,
-grouped by what it is used for. Versions are the ones on `main` on 16 December 2026.
+grouped by what it is used for. Versions are the ones on `main` on 17 December 2026.
 `app/gradle.lockfile` pins the exact version of everything, including what these libraries
 bring with them.
 
@@ -105,8 +105,9 @@ the Gradle files, but the app does not work without them.
 | Robolectric | 4.16.1 | Runs Android code in plain unit tests, without an emulator. |
 | kotlinx-coroutines-test | 1.10.1 (resolved to 1.11.0) | Controls time and coroutines in tests (`runTest`). |
 
-The instrumented tests also need the **Firebase CLI**, which runs local emulators of
-Authentication, Firestore and Storage (see [[How the app is tested]]).
+The instrumented tests also need the **Firebase CLI** (`firebase-tools`) 15, which runs local
+emulators of Authentication, Firestore and Storage. Version 16 needs Java 25, while the project
+and its CI use Java 21 (see [[How the app is tested]]).
 
 ## Build tools
 
