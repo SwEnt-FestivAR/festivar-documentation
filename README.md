@@ -1,3 +1,4 @@
+<!-- Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com> -->
 # FestivAR documentation
 
 [![FestivAR documentation: open the site](assets/banner.svg)](https://swent-festivar.github.io/festivar-documentation/)
@@ -74,6 +75,7 @@ jobs:
 | `content/guides/` | The "How it works" guides and their index |
 | `content/dependencies.md` | The dependencies page |
 | `assets/banner.svg` | The banner at the top of this README |
+| `assets/organization-banner.svg` | The banner linking to the organization page, at the end of this README |
 | `quartz/static/` | `logo.svg` (site title) and `icon.png` (favicon) |
 | `quartz/styles/custom.scss` | Entry of the site styles; one partial per concern in `site/` (colors, header, logo, explorer, cards, diagrams, landing) |
 | `plugins/theme-transition/` | Local Quartz plugin: the circular light/dark transition |
@@ -180,3 +182,11 @@ Idle -> Recording -[release]-> Sending :: nothing is uploaded before
 - Landing page: `content/index.md`. Notes home text: `Home.md` in the vault.
 - Styles: `quartz/styles/site/`, one partial per part of the page.
 - Plugins and layout: see Quartz's [configuration](https://quartz.jzhao.xyz/configuration) docs.
+
+---
+
+<p align="center">
+  <a href="https://github.com/SwEnt-FestivAR" title="All the repositories of FestivAR">
+    <img src="assets/organization-banner.svg" alt="All the repositories of FestivAR: open the organization page" width="100%"/>
+  </a>
+</p>
