@@ -1,6 +1,4 @@
 <!-- Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com> -->
-# FestivAR documentation
-
 [![FestivAR documentation: open the site](assets/banner.svg)](https://swent-festivar.github.io/festivar-documentation/)
 
 A website that explains how the FestivAR app is built, made with
