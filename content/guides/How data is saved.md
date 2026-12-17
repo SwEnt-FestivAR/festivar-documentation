@@ -98,5 +98,5 @@ memory: pass them instead of the Firebase ones.
 
 ## Read more
 
-- [[Data repository]], [[Cross-repository operations]]
+- [[Data repository]], [[Cross-repository operations]], [[Offline changes]]
 - [[How the data fits together]]

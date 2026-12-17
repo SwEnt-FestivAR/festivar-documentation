@@ -36,8 +36,8 @@ form is saved, so leaving without saving keeps it.
 An image is at most 10 MB, checked in the app before the upload and again by the storage
 rules (see [[How the security rules work]]).
 
-Images are shown with Glide, straight from their URL. In a chat, tapping an image opens it
-full screen.
+Images are shown with Glide, straight from their URL. Tapping an image of a chat, or the
+picture on the event details, opens it full screen.
 
 ## In the code
 
@@ -64,6 +64,9 @@ previews.
 
 Catch `CancellationException` apart and rethrow it, as everywhere with coroutines. If the
 old file cannot be deleted, the new image stays: the change already worked.
+
+**Showing an image.** While it loads and when it fails, draw `ImageLoading` and
+`ImageFailure` (`ui/components/states`), as the events overview and the event details do.
 
 **Offline.** An upload is never kept for later: it needs the connection. Firebase would
 retry it for 10 minutes; `StorageRetries` cuts that to 30 seconds, so the screen shows

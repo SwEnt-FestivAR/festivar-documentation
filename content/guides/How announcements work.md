@@ -27,11 +27,11 @@ overwrite each other.
 
 ```flow
 Visitor -[read]-> Announcement feed :: every member can
-Team lead -[publish, edit or delete their own]-> Announcement
-Staff manager -[edit, pin or delete any]-> Announcement :: Admin and Owner too
+Team lead -[publish, edit or pin their own]-> Announcement
+Staff manager -[edit or pin any]-> Announcement :: Admin and Owner too
 ```
 
-Pinning counts as editing. The feed lists pinned announcements first, then the others by
+Pinning counts as editing. An announcement cannot be deleted. The feed lists pinned announcements first, then the others by
 day, with filters by priority.
 
 ## In the code
@@ -44,7 +44,6 @@ announcement at a time:
 | publish | `eventsRepository.addAnnouncement(eventId, announcement)` |
 | edit | `eventsRepository.editAnnouncement(eventId, announcement)` |
 | pin or unpin | `eventsRepository.setAnnouncementPinned(eventId, ...)` |
-| delete | `eventsRepository.deleteAnnouncement(eventId, announcementId)` |
 
 **Editing.** `Announcement` is immutable: `editTitle(title, at)`, `editContent`,
 `editPriority`, `editLinks` each return a new one with `updatedAt = at`. Pass the current
@@ -54,11 +53,11 @@ links are refused. A title holds at most 80 characters
 (`ANNOUNCEMENT_TITLE_MAX_LENGTH`), a content 500 (`ANNOUNCEMENT_CONTENT_MAX_LENGTH`).
 
 **Before calling.** Check `event.canAct(uid, Permission.CAN_CREATE_ANNOUNCEMENT)` to
-publish, `event.canEditAnnouncement(uid, a)` or `canDeleteAnnouncement` for the others. The
+publish, `event.canEditAnnouncement(uid, a)` to edit or pin. The
 database rules only check that the member is a team lead or above: the list is one field, so
 they cannot tell whose announcement changed (see [[How the security rules work]]).
 
-**Offline.** Publishing, editing, pinning and deleting need the connection, and their
+**Offline.** Publishing, editing and pinning need the connection, and their
 buttons are greyed out without it (see [[How offline mode works]]).
 
 ## Read more

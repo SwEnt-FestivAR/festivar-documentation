@@ -116,6 +116,6 @@ anchor faces from the camera's direction. Tests pass a fake `HeadingSource`.
 
 ## Read more
 
-- [[AR entry checks]], [[AR view]]
+- [[AR entry checks]], [[AR view]], [[AR placement and compass]], [[AR layout and areas]]
 - [[Map and AR model]], [[Map geometry]]
 - [[How maps work]]

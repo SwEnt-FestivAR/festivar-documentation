@@ -46,15 +46,14 @@ The changes are sent when the connection comes back, when the app starts online,
 when a change is kept while online. Sending stops at the first change that cannot reach
 the server, so that a later change never overtakes an earlier one.
 
-## The three kinds of change
+## The two kinds of change
 
 Each change is sent with the rule of its kind, so that it never erases someone else's work:
 
 | Kind | Example | Sent on reconnect |
 | --- | --- | --- |
-| **Create** | a new task, a new event | always; counted as done if the server already has it |
 | **Edit** | new fields of a task | only if nobody changed the document since the phone read it; else refused |
-| **Action** | take a task, kick a member | done again on the latest data of the server, only if still possible (the task may be full by then) |
+| **Action** | create a task or an event, take a task, kick a member, send a message | done again on the latest data of the server, only if still possible (the task may be full by then); counted as done if the server already has it |
 
 An edit never writes the fields that only actions change (the people on a task, for
 example). So an edit is not refused because someone took the task in the meantime.
@@ -109,6 +108,7 @@ with the reason. No screen shows it yet.
 
 ## Read more
 
+- [[Offline changes]], [[Offline task actions]], [[Offline event changes]], [[Offline components]]
 - [[How data is saved]]
 - [[How the data fits together]]
 - [[How tasks work]], [[How chats work]], [[How roles work]]

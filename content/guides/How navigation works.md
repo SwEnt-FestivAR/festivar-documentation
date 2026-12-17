@@ -64,7 +64,8 @@ class TaskDetailsNavigator(
 
 `launchSingleTop` keeps a double tap from opening the same screen twice. The check on
 `backStackEntry` does the same for "back": a second tap, while the screen is already leaving,
-does not also close the screen under it.
+does not also close the screen under it. Navigators with many ways out, such as
+`EventDetailsNavigator`, put that check in a private `whileCurrent { ... }` used by each of them.
 
 ## The sign-in gate
 

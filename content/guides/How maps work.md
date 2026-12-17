@@ -112,7 +112,8 @@ full-screen map from it. Put pins in the map's `content` with
 
 **The layout.** `PlacedObjectsRepository` and `SiteAreasRepository` (both reached through
 `dataRepository`, both nullable) have `getObjects` / `getAreas`, `observeObjects` /
-`observeAreas` (a live `Flow`), and add, edit or rename, delete. Add, rename and delete
+`observeAreas` (a live `Flow`), add and delete; an area can also be renamed, but an object
+cannot be changed once placed. Add, rename and delete
 areas through `dataRepository.addArea`, `renameArea` and `deleteArea`: they check that the
 name is free and delete the objects of a deleted area. Both classes are immutable and check
 their rules when built; bring any angle into 0–360 with `normalizeDegrees` first.
@@ -121,11 +122,9 @@ their rules when built; bring any angle into 0–360 with `normalizeDegrees` fir
 
 | Function | Gives |
 | --- | --- |
-| `toLocal(origin, position)`, `toGeo(origin, local)` | GPS ↔ metres east and north of an origin |
-| `distanceMeters(a, b)` | distance in metres, for GPS or local positions |
-| `polygonArea`, `polygonCentroid`, `polygonContains`, `isSimplePolygon` | areas of a site |
-| `rectangleCorners` | the corners of a turned rectangle |
-| `simplifyPath`, `filterGpsSamples` | cleaner paths from GPS samples |
+| `toLocal(origin, position)` | a GPS position, in metres east and north of an origin |
+| `rotateClockwise(point, degrees)` | a point turned around the origin |
+| `normalizeDegrees(degrees)` | the same angle, between 0 and 360 |
 
 A task can also hold a `TaskSpot` (a structure of the site, or `x`, `y` on its plan). It is
 stored, but no screen sets it yet.
@@ -133,5 +132,5 @@ stored, but no screen sets it yet.
 ## Read more
 
 - [[Event and task maps]], [[Location search]]
-- [[Map and AR model]], [[Map geometry]]
+- [[Map and AR model]], [[Map geometry]], [[Placed objects and site areas]]
 - [[How AR works]]

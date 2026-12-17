@@ -91,5 +91,5 @@ An edit never writes the people on the task, so it does not undo someone's take.
 ## Read more
 
 - [[Tasks]], [[Tasks overview]], [[Task details]], [[My tasks]], [[Create task]], [[Edit task]]
-- [[Tasks model]]
+- [[Tasks model]], [[Offline task actions]]
 - [[How voice notes work]], [[How data is saved]]

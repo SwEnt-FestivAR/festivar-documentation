@@ -76,6 +76,7 @@ failed.
 | `FestivarPrimaryButton`, `FestivarBackButton`, `RetryButton` | the buttons; the first shows its own spinner |
 | `FestivarConfirmDialog` | a question before something that cannot be undone |
 | `NoticeSnackbar` | a short message at the bottom |
+| `ImageLoading`, `ImageFailure` | what is drawn while an image loads, or when it fails |
 | `OnlineOnly` | an action that needs the connection (see [[How offline mode works]]) |
 | `rememberActionGuard` | an action that a double tap must not run twice |
 | `ScreenSidePadding` | the 20 dp on both sides of a screen |
@@ -85,5 +86,5 @@ failed.
 
 ## Read more
 
-- [[Shared components]], [[Refreshable state list]], [[Form back handling]], [[Form components]]
+- [[Shared components]], [[Refreshable state list]], [[Form back handling]], [[Form components]], [[State components]]
 - [[How navigation works]], [[How data is saved]]

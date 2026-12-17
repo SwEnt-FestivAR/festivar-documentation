@@ -12,10 +12,10 @@ Roles are stacked: each role has every permission of the roles below it, plus it
 Read the boxes from the inside out.
 
 ```nest
-Owner :: one per event, cannot be removed; adds delete the event and transfer ownership
+Owner :: one per event, cannot be removed; adds delete the event
   Admin :: adds kick members
-    Staff manager :: adds edit the event, manage roles, create chats, edit or delete any announcement
-      Team lead :: adds create, edit and delete tasks; create announcements and edit or delete their own
+    Staff manager :: adds edit the event, manage roles, create chats, edit any announcement
+      Team lead :: adds create, edit and delete tasks; create announcements and edit their own
         Staff :: adds see and take tasks, mark their tasks done, see the members, the chats and the AR view
           Visitor :: everyone who joins starts here; can see the announcements
 ```
@@ -30,11 +30,11 @@ Seeing the event itself is not a permission: every member can.
 | See and take tasks, mark own tasks done | | ✓ | ✓ | ✓ | ✓ | ✓ |
 | See members, chats and the AR view | | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Create, edit, delete tasks | | | ✓ | ✓ | ✓ | ✓ |
-| Create announcements, edit or delete own | | | ✓ | ✓ | ✓ | ✓ |
-| Edit or delete any announcement | | | | ✓ | ✓ | ✓ |
+| Create announcements, edit own | | | ✓ | ✓ | ✓ | ✓ |
+| Edit any announcement | | | | ✓ | ✓ | ✓ |
 | Edit the event, manage roles, create chats | | | | ✓ | ✓ | ✓ |
 | Kick members | | | | | ✓ | ✓ |
-| Delete the event, transfer ownership | | | | | | ✓ |
+| Delete the event | | | | | | ✓ |
 
 Some permissions exist twice, with and without **own**: "edit own announcement" only
 covers announcements the member wrote, "edit announcement" covers all of them. The same
@@ -64,8 +64,7 @@ taken off the tasks they were on.
 ## Owner
 
 The event always has exactly one owner, the member who created it. The owner cannot be
-removed. Ownership can be transferred to another member, who becomes owner while the
-previous owner becomes admin (the model supports it; no screen offers it yet).
+removed and cannot leave, and the ownership cannot be given to someone else.
 
 ## Where roles are checked
 
@@ -91,7 +90,7 @@ checks exist only in the app, such as who wrote an announcement. See
 | --- | --- |
 | do something their role allows | `event.canAct(uid, Permission.CAN_CREATE_TASK)` |
 | edit, delete or mark a task done | `event.canEditTask(uid, task)`, `canDeleteTask`, `canMarkTaskDone` |
-| edit or delete an announcement | `event.canEditAnnouncement(uid, a)`, `canDeleteAnnouncement` |
+| edit or pin an announcement | `event.canEditAnnouncement(uid, a)` |
 | change a role, or kick | `event.canSetRole(actorId, userId, newRole)`, `canKick(actorId, userId)` |
 
 The task and announcement checks handle "own" permissions for you: a member may edit
@@ -102,8 +101,8 @@ their own task with `CAN_EDIT_OWN_TASK`, anyone's with `CAN_EDIT_TASK`. They liv
 `dataRepository.kickMember(eventId, actorId, userId)`. They check the rules above again
 (`IllegalArgumentException`, nothing written), update the member's profile and tasks, and
 work offline too: the change is kept and done again on reconnect (see
-[[How offline mode works]]). Underneath, `event.setRole` and `event.transferOwnership`
-return a new `Event` and throw when the rules forbid it, so a forgotten check cannot write
+[[How offline mode works]]). Underneath, `event.setRole`
+returns a new `Event` and throws when the rules forbid it, so a forgotten check cannot write
 a wrong role. `Role.canHoldTasks` says whether a role stays on its tasks.
 
 **What the model does not check.** `Task` and `Announcement` know nothing of roles:

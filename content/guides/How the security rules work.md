@@ -87,5 +87,6 @@ about the rules. The command is in [[How the app is tested]].
 
 ## Read more
 
+- [[Security rules]]: every rule in detail
 - [[How roles work]], [[Event roles]]
 - [[How data is saved]], [[Cross-repository operations]]

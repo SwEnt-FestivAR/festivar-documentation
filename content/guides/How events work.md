@@ -49,7 +49,7 @@ sent later (see [[How offline mode works]]).
 
 ```nest
 Event details
-  everyone :: title, dates, place, description, join code, announcements, map
+  everyone :: image, title, dates, place, description, join code, announcements, map
   Staff and above :: open tasks, task pins, members, chats, AR view
   Staff manager and above :: Edit event, change roles
   Admin and above :: kick
@@ -84,5 +84,5 @@ its tasks. Read it once and pass it on, rather than again for each check.
 ## Read more
 
 - [[Events]], [[Events overview]], [[Create event]], [[Join event]], [[Event details]], [[Edit event]]
-- [[Events model]]
+- [[Events model]], [[Offline event changes]]
 - [[How roles work]], [[How data is saved]]
